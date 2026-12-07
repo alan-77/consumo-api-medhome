@@ -160,3 +160,4 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+CORS_ALLOWED_ORIGINS += ['https://localhost', 'capacitor://localhost', 'http://localhost']
