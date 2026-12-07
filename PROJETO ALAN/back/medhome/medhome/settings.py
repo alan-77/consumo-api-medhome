@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -20,12 +21,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-375(-_)gt*fd03e_yrc$7t77h@s=$ceb(!t83ald9cdnqtr8jt'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-375(-_)gt*fd03e_yrc$7t77h@s=$ceb(!t83ald9cdnqtr8jt')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = []
+# Em produção, ex.: DJANGO_ALLOWED_HOSTS=alan77.pythonanywhere.com
+ALLOWED_HOSTS = ['localhost', '127.0.0.1'] + [h for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h]
+# Libera automaticamente o domínio do PythonAnywhere
+ALLOWED_HOSTS += ['.pythonanywhere.com']
 
 
 # Application definition
@@ -47,14 +51,13 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'corsheaders.middleware.CorsMiddleware',   # precisa vir antes do CommonMiddleware
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'corsheaders.middleware.CorsMiddleware',   # precisa vir antes do CommonMiddleware
-    'django.middleware.security.SecurityMiddleware',
 ]
 
 ROOT_URLCONF = 'medhome.urls'
@@ -124,6 +127,10 @@ CORS_ALLOWED_ORIGINS = [
     'http://localhost:8100',
     'http://localhost:4200',
 ]
+# Domínio do front publicado (Vercel), ex.: DJANGO_CORS_ORIGINS=https://medhome.vercel.app
+CORS_ALLOWED_ORIGINS += [o for o in os.environ.get('DJANGO_CORS_ORIGINS', '').split(',') if o]
+# Aceita qualquer deploy *.vercel.app (inclui as prévias)
+CORS_ALLOWED_ORIGIN_REGEXES = [r'^https://.*\.vercel\.app$']
 
 
 # Internationalization
@@ -142,6 +149,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
 # Email
