@@ -1,0 +1,55 @@
+<ion-content [fullscreen]="true" class="login">
+  <div class="pagina">
+    <header class="topo">
+      <img
+        class="logo"
+        src="assets/logo-medhome.png"
+        alt=""
+        (error)="$any($event.target).style.display = 'none'"
+      />
+      <h1>MedHome</h1>
+      <p>Seu parceiro em cuidados domiciliar</p>
+    </header>
+ 
+    <section class="painel">
+      <h2>Bem-vindo!</h2>
+      <p class="subtitulo">Entre com suas credenciais para continuar</p>
+ 
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <div class="campo">
+          <label>Email:</label>
+          <ion-input
+            aria-label="Email"
+            fill="solid"
+            type="email"
+            autocomplete="email"
+            placeholder="Insira seu endereço de email"
+            formControlName="email"
+          ></ion-input>
+        </div>
+ 
+        <div class="campo">
+          <label>Senha:</label>
+          <ion-input
+            aria-label="Senha"
+            fill="solid"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Insira sua senha"
+            formControlName="senha"
+          ></ion-input>
+        </div>
+ 
+        <a class="esqueceu" routerLink="/esqueci-senha">Esqueceu a senha?</a>
+ 
+        <ion-button expand="block" type="submit">Entrar</ion-button>
+      </form>
+ 
+      <p class="cadastro">
+        Não tem uma conta?
+        <a routerLink="/cadastro">Cadastre-se</a>
+      </p>
+    </section>
+  </div>
+</ion-content>
+ 

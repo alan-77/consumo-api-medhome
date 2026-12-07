@@ -1,0 +1,125 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>{{ ehCuidador ? 'Solicitações' : 'Início' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+ 
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="conteudo">
+    @if (ehPaciente) {
+      <h2 class="titulo-secao">Cuidadores disponíveis</h2>
+ 
+      <div class="lista">
+        @for (p of profissionaisFiltrados; track p.id) {
+          <div class="card">
+            <div class="topo-card">
+              <div class="foto">
+                @if (p.foto) {
+                  <img [src]="p.foto" [alt]="p.nome" />
+                } @else {
+                  <div class="iniciais">{{ p.nome.charAt(0) }}</div>
+                }
+              </div>
+ 
+              <div class="info">
+                <h3>{{ p.nome }}</h3>
+                <p class="descricao">{{ p.descricao }}</p>
+ 
+                <div class="servicos">
+                  @for (s of p.servicos; track s) {
+                    <ion-chip outline color="primary">
+                      <ion-label>{{ s }}</ion-label>
+                    </ion-chip>
+                  }
+                </div>
+              </div>
+            </div>
+ 
+            <div class="acoes-card">
+              <ion-button fill="outline" [routerLink]="['/profissional', p.id]">
+                <ion-icon slot="start" name="person-outline"></ion-icon>
+                Ver perfil
+              </ion-button>
+ 
+              <ion-button [routerLink]="['/agendar-consulta']" [queryParams]="{ cuidadorId: p.id }">
+                <ion-icon slot="start" name="calendar-outline"></ion-icon>
+                Agendar
+              </ion-button>
+            </div>
+          </div>
+        } @empty {
+          <p class="vazio">
+            {{ busca ? 'Nenhum cuidador encontrado para sua busca.' : 'Nenhum cuidador disponível no momento.' }}
+          </p>
+        }
+      </div>
+    }
+ 
+    @if (ehCuidador) {
+      <h2 class="titulo-secao">Solicitações dos pacientes</h2>
+ 
+      <div class="lista">
+        @for (s of solicitacoes; track s.id) {
+          <div class="card">
+            <div class="topo-card">
+              <div class="foto foto-pequena">
+                @if (s.foto) {
+                  <img [src]="s.foto" [alt]="s.paciente" />
+                } @else {
+                  <div class="iniciais">{{ s.paciente.charAt(0) }}</div>
+                }
+              </div>
+ 
+              <div class="info">
+                <h3>{{ s.paciente }}</h3>
+                <ion-badge [color]="corStatus(s.status)">{{ rotuloStatus(s.status) }}</ion-badge>
+              </div>
+ 
+              <strong class="valor">{{ formatar(s.total) }}</strong>
+            </div>
+ 
+            <div class="detalhes">
+              <div class="detalhe">
+                <ion-icon name="calendar-outline"></ion-icon>
+                {{ s.dataFormatada }}
+              </div>
+              <div class="detalhe">
+                <ion-icon name="location-outline"></ion-icon>
+                {{ s.endereco }}
+              </div>
+            </div>
+ 
+            <div class="servicos">
+              @for (serv of s.servicos; track serv) {
+                <ion-chip outline color="primary">
+                  <ion-label>{{ serv }}</ion-label>
+                </ion-chip>
+              }
+            </div>
+ 
+            @if (s.observacao) {
+              <p class="observacao"><strong>Observação:</strong> {{ s.observacao }}</p>
+            }
+ 
+            @if (s.status === 'pendente') {
+              <div class="acoes-card">
+                <ion-button fill="outline" color="danger" (click)="recusar(s)">
+                  <ion-icon slot="start" name="close-outline"></ion-icon>
+                  Recusar
+                </ion-button>
+ 
+                <ion-button color="success" (click)="aceitar(s)">
+                  <ion-icon slot="start" name="checkmark-outline"></ion-icon>
+                  Aceitar
+                </ion-button>
+              </div>
+            }
+          </div>
+        } @empty {
+          <p class="vazio">Você não tem solicitações no momento.</p>
+        }
+      </div>
+    }
+  </div>
+</ion-content>
+ 

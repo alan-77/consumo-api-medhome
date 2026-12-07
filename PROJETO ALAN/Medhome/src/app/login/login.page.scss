@@ -1,0 +1,117 @@
+ion-content.login {
+  --background: var(--ion-color-primary);
+}
+ 
+.pagina {
+  max-width: 480px;
+  min-height: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+ 
+/* ---------- Topo azul ---------- */
+.topo {
+  padding: 56px 24px 72px;
+  text-align: center;
+  color: var(--ion-color-primary-contrast);
+ 
+  .logo {
+    width: 88px;
+    height: auto;
+  }
+ 
+  h1 {
+    margin: 8px 0 4px;
+    font-size: 2rem;
+    font-weight: 800;
+  }
+ 
+  p {
+    margin: 0;
+    font-size: 0.95rem;
+    opacity: 0.95;
+  }
+}
+ 
+/* ---------- Painel branco ---------- */
+.painel {
+  flex: 1;
+  margin-top: -32px;
+  padding: 28px 24px 32px;
+  border-radius: 32px 32px 0 0;
+  background: #fff;
+  color: #111;
+ 
+  h2 {
+    margin: 0;
+    font-size: 1.9rem;
+    font-weight: 800;
+  }
+ 
+  .subtitulo {
+    margin: 4px 0 28px;
+    font-size: 0.85rem;
+  }
+}
+ 
+.campo {
+  margin-bottom: 16px;
+ 
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+  }
+ 
+  .erro {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.75rem;
+    color: var(--ion-color-danger);
+  }
+}
+ 
+ion-input {
+  --background: #efefef;
+  --border-radius: 12px;
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --highlight-height: 0;
+  --color: #111;
+  min-height: 48px;
+  font-size: 0.85rem;
+}
+ 
+.esqueceu {
+  display: block;
+  margin: 4px 0 20px;
+  text-align: right;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ion-color-primary);
+  text-decoration: none;
+}
+ 
+ion-button {
+  margin: 0;
+  height: 48px;
+  --border-radius: 12px;
+  font-weight: 600;
+  text-transform: none;
+}
+ 
+.cadastro {
+  margin: 24px 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--ion-color-medium);
+ 
+  a {
+    margin-left: 4px;
+    font-weight: 700;
+    color: var(--ion-color-primary);
+    text-decoration: none;
+  }
+}
+ 

@@ -1,0 +1,241 @@
+<ion-content class="ion-padding">
+  @if (!tipo) {
+    <div class="selecao">
+      <h1 class="marca">MedHome</h1>
+ 
+      <h2 class="chamada">Selecione o tipo de cadastro:</h2>
+ 
+      <div class="botoes-tipo">
+        <button type="button" class="btn-tipo" (click)="selecionarTipo('paciente')">
+          <span class="rotulo">
+            <ion-icon name="person-circle-outline"></ion-icon>
+            Paciente
+          </span>
+          <ion-icon name="arrow-forward-outline"></ion-icon>
+        </button>
+ 
+        <button type="button" class="btn-tipo" (click)="selecionarTipo('profissional')">
+          <span class="rotulo">
+            <ion-icon name="medkit-outline"></ion-icon>
+            Profissional
+          </span>
+          <ion-icon name="arrow-forward-outline"></ion-icon>
+        </button>
+      </div>
+ 
+      <p class="ja-tem">Já tem conta? <a routerLink="/login">Entrar</a></p>
+    </div>
+  } @else {
+    <div class="formulario">
+      <div class="cabecalho">
+        <ion-button fill="clear" color="dark" aria-label="Voltar" (click)="voltar()">
+          <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+        </ion-button>
+        <h1>{{ titulo }}</h1>
+        <span></span>
+      </div>
+ 
+      <p class="subtitulo">Preencha os dados para cadastro de {{ tipo }}</p>
+ 
+      <form [formGroup]="form" (ngSubmit)="cadastrar()">
+        <!-- Dados pessoais -->
+        <div class="secao-titulo">
+          <ion-icon name="person-circle-outline"></ion-icon>
+          Dados pessoais
+        </div>
+ 
+        <div class="campo">
+          <label>Nome completo:</label>
+          <ion-input
+            aria-label="Nome completo"
+            fill="outline"
+            placeholder="Insira seu nome completo"
+            formControlName="nome"
+          ></ion-input>
+        </div>
+ 
+        <div class="linha">
+          <div class="campo">
+            <label>CPF:</label>
+            <ion-input
+              aria-label="CPF"
+              fill="outline"
+              inputmode="numeric"
+              placeholder="000.000.000-00"
+              formControlName="cpf"
+            ></ion-input>
+          </div>
+ 
+          <div class="campo">
+            <label>Data de nascimento:</label>
+            <ion-input
+              aria-label="Data de nascimento"
+              fill="outline"
+              inputmode="numeric"
+              placeholder="DD/MM/AAAA"
+              formControlName="nascimento"
+            ></ion-input>
+          </div>
+        </div>
+ 
+        <div class="campo">
+          <label>Sexo:</label>
+          <ion-radio-group formControlName="sexo" class="sexo">
+            <ion-radio value="masculino" labelPlacement="end">Masculino</ion-radio>
+            <ion-radio value="feminino" labelPlacement="end">Feminino</ion-radio>
+          </ion-radio-group>
+        </div>
+ 
+        <div class="secao-titulo">
+          <ion-icon name="call-outline"></ion-icon>
+          Contato
+        </div>
+ 
+        <div class="campo">
+          <label>Telefone:</label>
+          <ion-input
+            aria-label="Telefone"
+            fill="outline"
+            type="tel"
+            inputmode="numeric"
+            placeholder="(DDD) 00000-0000"
+            formControlName="telefone"
+          ></ion-input>
+        </div>
+ 
+        <div class="campo">
+          <label>Email:</label>
+          <ion-input
+            aria-label="Email"
+            fill="outline"
+            type="email"
+            placeholder="exemplo@seudominio.com"
+            formControlName="email"
+          ></ion-input>
+        </div>
+ 
+        <div formGroupName="endereco">
+  <div class="campo">
+    <label>Apelido (opcional):</label>
+    <ion-input
+      aria-label="Apelido"
+      fill="outline"
+      placeholder="Ex.: Casa da mãe"
+      formControlName="apelido"
+    ></ion-input>
+  </div>
+
+  <div class="campo">
+    <label>Rua:</label>
+    <ion-input aria-label="Rua" fill="outline" formControlName="rua"></ion-input>
+  </div>
+
+  <div class="linha">
+    <div class="campo">
+      <label>Número:</label>
+      <ion-input aria-label="Número" fill="outline" formControlName="numero"></ion-input>
+    </div>
+
+    <div class="campo">
+      <label>Complemento:</label>
+      <ion-input aria-label="Complemento" fill="outline" formControlName="complemento"></ion-input>
+    </div>
+  </div>
+
+  <div class="linha">
+    <div class="campo">
+      <label>Bairro:</label>
+      <ion-input aria-label="Bairro" fill="outline" formControlName="bairro"></ion-input>
+    </div>
+
+    <div class="campo">
+      <label>Cidade:</label>
+      <ion-input aria-label="Cidade" fill="outline" formControlName="cidade"></ion-input>
+    </div>
+  </div>
+</div>
+
+        @if (ehProfissional) {
+          <div class="secao-titulo">
+            <ion-icon name="document-text-outline"></ion-icon>
+            Informações profissionais
+          </div>
+ 
+          <div class="campo">
+            <label>Registro profissional (COREN):</label>
+            <ion-input
+              aria-label="Registro profissional"
+              fill="outline"
+              placeholder="COREN"
+              formControlName="registro"
+            ></ion-input>
+          </div>
+ 
+          <div class="servicos-bloco" formArrayName="servicos">
+            <label class="rotulo-servicos">Serviços que você oferece e valores:</label>
+ 
+            @for (item of servicos.controls; track item; let i = $index) {
+              <div class="servico-linha" [formGroupName]="i">
+                <div class="campo">
+                  <ion-input
+                    aria-label="Nome do serviço"
+                    fill="outline"
+                    placeholder="Ex.: Curativo"
+                    formControlName="nome"
+                  ></ion-input>
+                </div>
+ 
+                <div class="campo">
+                  <ion-input
+                    aria-label="Valor do serviço"
+                    fill="outline"
+                    inputmode="decimal"
+                    placeholder="R$ 0,00"
+                    formControlName="preco"
+                  ></ion-input>
+                </div>
+ 
+                <ion-button
+                  fill="clear"
+                  color="danger"
+                  type="button"
+                  aria-label="Remover serviço"
+                  (click)="removerServico(i)"
+                >
+                  <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                </ion-button>
+              </div>
+            }
+ 
+            <ion-button fill="outline" size="small" type="button" (click)="adicionarServico()">
+              <ion-icon slot="start" name="add-outline"></ion-icon>
+              Adicionar serviço
+            </ion-button>
+          </div>
+        }
+ 
+        <div class="secao-titulo">
+          <ion-icon name="key-outline"></ion-icon>
+          Segurança
+        </div>
+ 
+        <div class="campo">
+          <label>Senha:</label>
+          <ion-input
+            aria-label="Senha"
+            fill="outline"
+            type="password"
+            placeholder="Crie uma senha (no mínimo 7 caracteres)"
+            formControlName="senha"
+          ></ion-input>
+        </div>
+ 
+        <div class="acoes">
+          <ion-button type="button" color="light" (click)="voltar()">Cancelar</ion-button>
+          <ion-button type="submit">Cadastrar</ion-button>
+        </div>
+      </form>
+    </div>
+  }
+</ion-content>
+ 

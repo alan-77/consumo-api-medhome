@@ -1,0 +1,205 @@
+/* ---------- Tela 1: escolha do tipo ---------- */
+.selecao {
+  max-width: 360px;
+  margin: 0 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+ 
+  .logo {
+    width: 96px;
+    height: auto;
+  }
+ 
+  .marca {
+    margin: 4px 0 0;
+    font-size: 2.2rem;
+    font-weight: 800;
+  }
+ 
+  .chamada {
+    margin: 40px 0 24px;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+ 
+  .botoes-tipo {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+ 
+  .btn-tipo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border: none;
+    border-radius: 14px;
+    background: var(--ion-color-primary);
+    color: var(--ion-color-primary-contrast);
+    font-size: 1rem;
+    font-weight: 600;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+ 
+    .rotulo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+ 
+    ion-icon {
+      font-size: 1.5rem;
+    }
+  }
+ 
+  .ja-tem {
+    margin-top: 32px;
+    font-size: 0.9rem;
+    color: var(--ion-color-medium);
+  }
+}
+ 
+/* ---------- Tela 2: formulário ---------- */
+.formulario {
+  max-width: 480px;
+  margin: 0 auto;
+}
+ 
+.cabecalho {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+ 
+  h1 {
+    margin: 0;
+    text-align: center;
+    font-size: 1.3rem;
+    font-weight: 800;
+  }
+ 
+  ion-button {
+    margin: 0;
+    --padding-start: 0;
+    --padding-end: 0;
+  }
+}
+ 
+.subtitulo {
+  margin: 12px 0 20px;
+  text-align: center;
+  font-size: 0.95rem;
+}
+ 
+.secao-titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 24px 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  font-size: 0.95rem;
+ 
+  ion-icon {
+    font-size: 1.4rem;
+  }
+}
+ 
+.campo {
+  margin-bottom: 12px;
+ 
+  label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.8rem;
+  }
+ 
+  .erro {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.75rem;
+    color: var(--ion-color-danger);
+  }
+}
+ 
+.linha {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+ 
+/* Serviços e valores (cadastro de profissional) */
+.servicos-bloco {
+  margin-bottom: 12px;
+ 
+  .rotulo-servicos {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.8rem;
+  }
+ 
+  > ion-button {
+    margin: 0;
+    --border-radius: 12px;
+  }
+}
+ 
+.servico-linha {
+  display: grid;
+  grid-template-columns: 1fr 112px 36px;
+  gap: 8px;
+  align-items: start;
+ 
+  .campo {
+    margin-bottom: 8px;
+  }
+ 
+  ion-button {
+    margin: 0;
+    width: 36px;
+    height: 40px;
+    --padding-start: 0;
+    --padding-end: 0;
+  }
+}
+ 
+ion-input,
+ion-textarea {
+  --border-radius: 12px;
+  --border-color: #9a9a9a;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  min-height: 40px;
+  font-size: 0.85rem;
+}
+ 
+.sexo {
+  display: flex;
+  gap: 24px;
+ 
+  ion-radio {
+    width: auto;
+    font-size: 0.85rem;
+  }
+}
+ 
+.acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 28px;
+  padding-bottom: 16px;
+ 
+  ion-button {
+    margin: 0;
+    --border-radius: 12px;
+  }
+}
+ 

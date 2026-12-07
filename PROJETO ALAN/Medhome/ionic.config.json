@@ -1,0 +1,7 @@
+{
+  "name": "Medhome",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
