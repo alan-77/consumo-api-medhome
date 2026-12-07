@@ -1,49 +1,36 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import {
-  IonBadge,
-  IonButton,
-  IonChip,
+  AlertController,
   IonContent,
   IonHeader,
   IonIcon,
-  IonLabel,
-  IonTitle,
-  IonToolbar,
+  IonRefresher,
+  IonRefresherContent,
+  IonSearchbar,
+  IonSegment,
+  IonSegmentButton,
+  IonSpinner,
+  IonButton,
+  ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
   calendarOutline,
+  callOutline,
   checkmarkOutline,
   closeOutline,
+  documentTextOutline,
   locationOutline,
-  personOutline,
+  logOutOutline,
+  medkitOutline,
+  searchOutline,
+  timeOutline,
 } from 'ionicons/icons';
 
-import { HomeService } from './profissional.service';
-
-type TipoUsuario = 'cuidador' | 'paciente';
-type StatusSolicitacao = 'pendente' | 'aceita' | 'recusada';
-
-interface Profissional {
-  id: number;
-  nome: string;
-  descricao: string;
-  servicos: string[];
-  foto?: string;
-}
-
-interface Solicitacao {
-  id: number;
-  paciente: string;
-  foto?: string;
-  servicos: string[];
-  dataFormatada: string;
-  endereco: string;
-  observacao?: string;
-  total: number;
-  status: StatusSolicitacao;
-}
+import { Agendamento, ApiService, Profissional, StatusAgendamento, mensagemDeErro } from '../core/api.service';
+import { AuthService } from '../core/auth.service';
+import { dataHoraBR, iniciais, mascaraTelefone, moeda } from '../core/formato';
 
 @Component({
   selector: 'app-home',
@@ -51,132 +38,190 @@ interface Solicitacao {
   styleUrls: ['./home.page.scss'],
   standalone: true,
   imports: [
-    RouterLink,
     IonHeader,
-    IonToolbar,
-    IonTitle,
     IonContent,
-    IonChip,
-    IonLabel,
-    IonButton,
     IonIcon,
-    IonBadge,
+    IonButton,
+    IonRefresher,
+    IonRefresherContent,
+    IonSearchbar,
+    IonSegment,
+    IonSegmentButton,
+    IonSpinner,
   ],
 })
-export class HomePage implements OnInit {
-  private homeService = inject(HomeService);
-  private cdr = inject(ChangeDetectorRef);
-  tipoUsuario: TipoUsuario = 'paciente';
-  busca = '';
-  profissionais: Profissional[] = [];
-  solicitacoes: Solicitacao[] = [
-    {
-      id: 1,
-      paciente: 'João Pereira',
-      servicos: ['Curativo', 'Aferição de sinais vitais'],
-      dataFormatada: 'Segunda-feira, 07 de dezembro - 09:00hs',
-      endereco: 'Rua das Flores, 120 - Centro, Floriano',
-      observacao: 'Portão azul, interfone 12.',
-      total: 95,
-      status: 'pendente',
-    },
-    {
-      id: 2,
-      paciente: 'Maria Oliveira',
-      servicos: ['Aplicação de injetável'],
-      dataFormatada: 'Terça-feira, 08 de dezembro - 14:00hs',
-      endereco: 'Av. Brasil, 45 - Irapuá, Floriano',
-      total: 45,
-      status: 'pendente',
-    },
-    {
-      id: 3,
-      paciente: 'Pedro Santos',
-      servicos: ['Acompanhamento domiciliar'],
-      dataFormatada: 'Quarta-feira, 09 de dezembro - 16:00hs',
-      endereco: 'Rua Piauí, 300 - Centro, Floriano',
-      total: 120,
-      status: 'aceita',
-    },
-  ];
+export class HomePage {
+  private api = inject(ApiService);
+  private auth = inject(AuthService);
+  private router = inject(Router);
+  private alerta = inject(AlertController);
+  private toast = inject(ToastController);
+
+  readonly usuario = this.auth.usuario;
+  readonly ehProfissional = computed(() => this.usuario()?.tipo === 'profissional');
+  readonly primeiroNome = computed(() => this.usuario()?.nome.split(' ')[0] ?? '');
+
+  aba = signal<'profissionais' | 'agendamentos' | 'pendentes' | 'todas'>('profissionais');
+  busca = signal('');
+  carregando = signal(true);
+  profissionais = signal<Profissional[]>([]);
+  agendamentos = signal<Agendamento[]>([]);
+  respondendo = signal<number | null>(null);
+
+  readonly profissionaisFiltrados = computed(() => {
+    const termo = this.normalizar(this.busca().trim());
+    const lista = this.profissionais();
+    if (!termo) return lista;
+    return lista.filter((p) =>
+      this.normalizar([p.nome, p.registro_profissional, ...p.servicos.map((s) => s.nome)].join(' ')).includes(termo),
+    );
+  });
+
+  readonly pendentes = computed(() => this.agendamentos().filter((a) => a.status === 'pendente'));
+
+  readonly listaSolicitacoes = computed(() =>
+    this.aba() === 'pendentes' ? this.pendentes() : this.agendamentos(),
+  );
+
+  readonly moeda = moeda;
+  readonly dataHoraBR = dataHoraBR;
+  readonly iniciais = iniciais;
+  readonly telefone = mascaraTelefone;
 
   constructor() {
     addIcons({
       calendarOutline,
+      callOutline,
       checkmarkOutline,
       closeOutline,
+      documentTextOutline,
       locationOutline,
-      personOutline,
+      logOutOutline,
+      medkitOutline,
+      searchOutline,
+      timeOutline,
     });
   }
 
-  ngOnInit() {
-    try {
-      const usuario = JSON.parse(localStorage.getItem('usuario') ?? 'null');
-      this.tipoUsuario = usuario?.tipo === 'profissional' ? 'cuidador' : 'paciente';
-    } catch {
-      this.tipoUsuario = 'paciente';
+  ionViewWillEnter() {
+    if (this.ehProfissional() && !['pendentes', 'todas'].includes(this.aba())) {
+      this.aba.set('pendentes');
     }
-      console.log('usuario salvo:', localStorage.getItem('usuario'));
-      console.log('tipo:', this.tipoUsuario);
-
-    this.homeService.listarProfissionais().subscribe({
-  next: (lista) => {
-    this.profissionais = lista.map((p) => ({
-      id: p.id,
-      nome: p.nome,
-      descricao: p.descricao ?? '',
-      servicos: (p.servicos ?? []).map((s) => s.nome),
-      foto: p.foto ?? '',
-    }));
-    this.cdr.detectChanges(); // <- força a tela a atualizar
-  },
-  error: (e) => console.log('ERRO:', e.status, e.error),
-});
+    this.carregar();
   }
 
-  get ehCuidador(): boolean {
-    return this.tipoUsuario === 'cuidador';
+  carregar(evento?: CustomEvent) {
+    const fim = () => {
+      this.carregando.set(false);
+      (evento?.target as HTMLIonRefresherElement | undefined)?.complete();
+    };
+
+    this.api.listarAgendamentos().subscribe({
+      next: (lista) => {
+        this.agendamentos.set(lista);
+        if (this.ehProfissional()) fim();
+      },
+      error: (e) => {
+        fim();
+        this.avisar(mensagemDeErro(e), 'danger');
+      },
+    });
+
+    if (!this.ehProfissional()) {
+      this.api.listarProfissionais().subscribe({
+        next: (lista) => {
+          // Quem tem serviços aparece primeiro
+          this.profissionais.set([...lista].sort((a, b) => b.servicos.length - a.servicos.length));
+          fim();
+        },
+        error: (e) => {
+          fim();
+          this.avisar(mensagemDeErro(e), 'danger');
+        },
+      });
+    }
   }
 
-  get ehPaciente(): boolean {
-    return this.tipoUsuario === 'paciente';
+  trocarAba(evento: CustomEvent) {
+    this.aba.set(evento.detail.value);
   }
 
-  get profissionaisFiltrados(): Profissional[] {
-    const termo = this.normalizar(this.busca.trim());
-    if (!termo) return this.profissionais;
-
-    return this.profissionais.filter((p) =>
-      this.normalizar([p.nome, p.descricao, ...p.servicos].join(' ')).includes(termo),
-    );
+  menorPreco(p: Profissional): string {
+    const precos = p.servicos.map((s) => Number(s.preco));
+    return precos.length ? moeda(Math.min(...precos)) : '';
   }
 
-  // Ignora maiúsculas e acentos na busca
+  agendar(p: Profissional) {
+    this.router.navigate(['/agendar-consulta'], { queryParams: { cuidadorId: p.id } });
+  }
+
+  rotuloStatus(status: StatusAgendamento): string {
+    return {
+      pendente: 'Aguardando',
+      aceito: 'Confirmado',
+      recusado: 'Recusado',
+      cancelado: 'Cancelado',
+      concluido: 'Concluído',
+    }[status];
+  }
+
+  servicosDe(a: Agendamento): string {
+    return a.itens.map((i) => i.servico_nome).join(', ');
+  }
+
+  async responder(a: Agendamento, acao: 'aceitar' | 'recusar' | 'cancelar') {
+    if (acao !== 'aceitar') {
+      const textos = {
+        recusar: { titulo: 'Recusar solicitação?', botao: 'Recusar' },
+        cancelar: { titulo: 'Cancelar agendamento?', botao: 'Cancelar agendamento' },
+      }[acao];
+      const confirmar = await this.alerta.create({
+        header: textos.titulo,
+        message: 'Essa ação não pode ser desfeita.',
+        buttons: [
+          { text: 'Voltar', role: 'cancel' },
+          { text: textos.botao, role: 'confirm', cssClass: 'alerta-perigo' },
+        ],
+      });
+      await confirmar.present();
+      const { role } = await confirmar.onDidDismiss();
+      if (role !== 'confirm') return;
+    }
+
+    this.respondendo.set(a.id);
+    this.api.responderAgendamento(a.id, acao).subscribe({
+      next: (atualizado) => {
+        this.respondendo.set(null);
+        this.agendamentos.update((lista) => lista.map((x) => (x.id === a.id ? atualizado : x)));
+        const msg = { aceitar: 'Atendimento confirmado!', recusar: 'Solicitação recusada.', cancelar: 'Agendamento cancelado.' }[acao];
+        this.avisar(msg, acao === 'aceitar' ? 'success' : 'medium');
+      },
+      error: (e) => {
+        this.respondendo.set(null);
+        this.avisar(mensagemDeErro(e), 'danger');
+      },
+    });
+  }
+
+  async sair() {
+    const confirmar = await this.alerta.create({
+      header: 'Sair da conta?',
+      buttons: [
+        { text: 'Ficar', role: 'cancel' },
+        { text: 'Sair', role: 'confirm' },
+      ],
+    });
+    await confirmar.present();
+    const { role } = await confirmar.onDidDismiss();
+    if (role === 'confirm') this.auth.logout();
+  }
+
+  private async avisar(message: string, color: string) {
+    const t = await this.toast.create({ message, color, duration: 2200, position: 'bottom' });
+    t.present();
+  }
+
   private normalizar(texto: string): string {
-    return texto
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase();
-  }
-
-  aceitar(s: Solicitacao) {
-    s.status = 'aceita';
-  }
-
-  recusar(s: Solicitacao) {
-    s.status = 'recusada';
-  }
-
-  corStatus(status: StatusSolicitacao): string {
-    return { pendente: 'warning', aceita: 'success', recusada: 'danger' }[status];
-  }
-
-  rotuloStatus(status: StatusSolicitacao): string {
-    return { pendente: 'Pendente', aceita: 'Aceita', recusada: 'Recusada' }[status];
-  }
-
-  formatar(valor: number): string {
-    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   }
 }

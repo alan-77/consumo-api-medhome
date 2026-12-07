@@ -1,241 +1,169 @@
-<ion-content class="ion-padding">
+<ion-content class="cadastro">
   @if (!tipo) {
     <div class="selecao">
-      <h1 class="marca">MedHome</h1>
- 
-      <h2 class="chamada">Selecione o tipo de cadastro:</h2>
- 
-      <div class="botoes-tipo">
-        <button type="button" class="btn-tipo" (click)="selecionarTipo('paciente')">
-          <span class="rotulo">
-            <ion-icon name="person-circle-outline"></ion-icon>
-            Paciente
-          </span>
-          <ion-icon name="arrow-forward-outline"></ion-icon>
-        </button>
- 
-        <button type="button" class="btn-tipo" (click)="selecionarTipo('profissional')">
-          <span class="rotulo">
-            <ion-icon name="medkit-outline"></ion-icon>
-            Profissional
-          </span>
-          <ion-icon name="arrow-forward-outline"></ion-icon>
-        </button>
-      </div>
- 
+      <a routerLink="/login" class="voltar-link">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+        Voltar ao login
+      </a>
+
+      <h1>Criar conta</h1>
+      <p class="chamada">Como você vai usar o MedHome?</p>
+
+      <button type="button" class="opcao" (click)="selecionarTipo('paciente')">
+        <span class="icone"><ion-icon name="person-outline"></ion-icon></span>
+        <span class="texto">
+          <strong>Sou paciente</strong>
+          <small>Quero agendar atendimentos em casa</small>
+        </span>
+        <ion-icon name="chevron-forward-outline"></ion-icon>
+      </button>
+
+      <button type="button" class="opcao" (click)="selecionarTipo('profissional')">
+        <span class="icone"><ion-icon name="medkit-outline"></ion-icon></span>
+        <span class="texto">
+          <strong>Sou profissional de saúde</strong>
+          <small>Quero oferecer meus serviços</small>
+        </span>
+        <ion-icon name="chevron-forward-outline"></ion-icon>
+      </button>
+
       <p class="ja-tem">Já tem conta? <a routerLink="/login">Entrar</a></p>
     </div>
   } @else {
     <div class="formulario">
       <div class="cabecalho">
-        <ion-button fill="clear" color="dark" aria-label="Voltar" (click)="voltar()">
-          <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
-        </ion-button>
-        <h1>{{ titulo }}</h1>
-        <span></span>
+        <button type="button" class="voltar" aria-label="Voltar" (click)="voltar()">
+          <ion-icon name="arrow-back-outline"></ion-icon>
+        </button>
+        <div>
+          <h1>{{ ehProfissional ? 'Cadastro profissional' : 'Cadastro de paciente' }}</h1>
+          <p>Leva menos de 2 minutos</p>
+        </div>
       </div>
- 
-      <p class="subtitulo">Preencha os dados para cadastro de {{ tipo }}</p>
- 
-      <form [formGroup]="form" (ngSubmit)="cadastrar()">
-        <!-- Dados pessoais -->
-        <div class="secao-titulo">
-          <ion-icon name="person-circle-outline"></ion-icon>
-          Dados pessoais
-        </div>
- 
-        <div class="campo">
-          <label>Nome completo:</label>
-          <ion-input
-            aria-label="Nome completo"
-            fill="outline"
-            placeholder="Insira seu nome completo"
-            formControlName="nome"
-          ></ion-input>
-        </div>
- 
-        <div class="linha">
-          <div class="campo">
-            <label>CPF:</label>
-            <ion-input
-              aria-label="CPF"
-              fill="outline"
-              inputmode="numeric"
-              placeholder="000.000.000-00"
-              formControlName="cpf"
-            ></ion-input>
+
+      <form [formGroup]="form" (ngSubmit)="cadastrar()" novalidate>
+        <section class="bloco">
+          <h2><ion-icon name="person-outline"></ion-icon> Dados pessoais</h2>
+
+          <label>Nome completo</label>
+          <ion-input class="mh" fill="outline" placeholder="Seu nome completo" formControlName="nome"></ion-input>
+          @if (invalido('nome')) { <span class="mh-erro">Informe seu nome.</span> }
+
+          <div class="linha">
+            <div>
+              <label>CPF</label>
+              <ion-input class="mh" fill="outline" inputmode="numeric" placeholder="000.000.000-00"
+                formControlName="cpf" (ionInput)="mascarar('cpf', $event)"></ion-input>
+              @if (invalido('cpf')) { <span class="mh-erro">CPF com 11 dígitos.</span> }
+            </div>
+            <div>
+              <label>Nascimento</label>
+              <ion-input class="mh" fill="outline" inputmode="numeric" placeholder="DD/MM/AAAA"
+                formControlName="nascimento" (ionInput)="mascarar('nascimento', $event)"></ion-input>
+              @if (invalido('nascimento')) { <span class="mh-erro">Use DD/MM/AAAA.</span> }
+            </div>
           </div>
- 
-          <div class="campo">
-            <label>Data de nascimento:</label>
-            <ion-input
-              aria-label="Data de nascimento"
-              fill="outline"
-              inputmode="numeric"
-              placeholder="DD/MM/AAAA"
-              formControlName="nascimento"
-            ></ion-input>
-          </div>
-        </div>
- 
-        <div class="campo">
-          <label>Sexo:</label>
+
+          <label>Sexo</label>
           <ion-radio-group formControlName="sexo" class="sexo">
-            <ion-radio value="masculino" labelPlacement="end">Masculino</ion-radio>
             <ion-radio value="feminino" labelPlacement="end">Feminino</ion-radio>
+            <ion-radio value="masculino" labelPlacement="end">Masculino</ion-radio>
           </ion-radio-group>
-        </div>
- 
-        <div class="secao-titulo">
-          <ion-icon name="call-outline"></ion-icon>
-          Contato
-        </div>
- 
-        <div class="campo">
-          <label>Telefone:</label>
-          <ion-input
-            aria-label="Telefone"
-            fill="outline"
-            type="tel"
-            inputmode="numeric"
-            placeholder="(DDD) 00000-0000"
-            formControlName="telefone"
-          ></ion-input>
-        </div>
- 
-        <div class="campo">
-          <label>Email:</label>
-          <ion-input
-            aria-label="Email"
-            fill="outline"
-            type="email"
-            placeholder="exemplo@seudominio.com"
-            formControlName="email"
-          ></ion-input>
-        </div>
- 
-        <div formGroupName="endereco">
-  <div class="campo">
-    <label>Apelido (opcional):</label>
-    <ion-input
-      aria-label="Apelido"
-      fill="outline"
-      placeholder="Ex.: Casa da mãe"
-      formControlName="apelido"
-    ></ion-input>
-  </div>
+          @if (invalido('sexo')) { <span class="mh-erro">Selecione uma opção.</span> }
+        </section>
 
-  <div class="campo">
-    <label>Rua:</label>
-    <ion-input aria-label="Rua" fill="outline" formControlName="rua"></ion-input>
-  </div>
+        <section class="bloco">
+          <h2><ion-icon name="call-outline"></ion-icon> Contato</h2>
 
-  <div class="linha">
-    <div class="campo">
-      <label>Número:</label>
-      <ion-input aria-label="Número" fill="outline" formControlName="numero"></ion-input>
-    </div>
+          <label>Telefone (WhatsApp)</label>
+          <ion-input class="mh" fill="outline" type="tel" inputmode="numeric" placeholder="(89) 99999-9999"
+            formControlName="telefone" (ionInput)="mascarar('telefone', $event)"></ion-input>
+          @if (invalido('telefone')) { <span class="mh-erro">Telefone com DDD.</span> }
 
-    <div class="campo">
-      <label>Complemento:</label>
-      <ion-input aria-label="Complemento" fill="outline" formControlName="complemento"></ion-input>
-    </div>
-  </div>
+          <label>E-mail</label>
+          <ion-input class="mh" fill="outline" type="email" inputmode="email" placeholder="seu@email.com"
+            formControlName="email"></ion-input>
+          @if (invalido('email')) { <span class="mh-erro">Informe um e-mail válido.</span> }
+        </section>
 
-  <div class="linha">
-    <div class="campo">
-      <label>Bairro:</label>
-      <ion-input aria-label="Bairro" fill="outline" formControlName="bairro"></ion-input>
-    </div>
+        <section class="bloco" formGroupName="endereco">
+          <h2><ion-icon name="home-outline"></ion-icon> Endereço</h2>
 
-    <div class="campo">
-      <label>Cidade:</label>
-      <ion-input aria-label="Cidade" fill="outline" formControlName="cidade"></ion-input>
-    </div>
-  </div>
-</div>
+          <label>Rua</label>
+          <ion-input class="mh" fill="outline" placeholder="Ex.: Rua Fernando Marques" formControlName="rua"></ion-input>
+          @if (invalido('endereco.rua')) { <span class="mh-erro">Informe a rua.</span> }
+
+          <div class="linha">
+            <div>
+              <label>Número</label>
+              <ion-input class="mh" fill="outline" inputmode="numeric" formControlName="numero"></ion-input>
+              @if (invalido('endereco.numero')) { <span class="mh-erro">Obrigatório.</span> }
+            </div>
+            <div>
+              <label>Complemento</label>
+              <ion-input class="mh" fill="outline" placeholder="Opcional" formControlName="complemento"></ion-input>
+            </div>
+          </div>
+
+          <div class="linha">
+            <div>
+              <label>Bairro</label>
+              <ion-input class="mh" fill="outline" formControlName="bairro"></ion-input>
+              @if (invalido('endereco.bairro')) { <span class="mh-erro">Obrigatório.</span> }
+            </div>
+            <div>
+              <label>Cidade</label>
+              <ion-input class="mh" fill="outline" formControlName="cidade"></ion-input>
+              @if (invalido('endereco.cidade')) { <span class="mh-erro">Obrigatório.</span> }
+            </div>
+          </div>
+        </section>
 
         @if (ehProfissional) {
-          <div class="secao-titulo">
-            <ion-icon name="document-text-outline"></ion-icon>
-            Informações profissionais
-          </div>
- 
-          <div class="campo">
-            <label>Registro profissional (COREN):</label>
-            <ion-input
-              aria-label="Registro profissional"
-              fill="outline"
-              placeholder="COREN"
-              formControlName="registro"
-            ></ion-input>
-          </div>
- 
-          <div class="servicos-bloco" formArrayName="servicos">
-            <label class="rotulo-servicos">Serviços que você oferece e valores:</label>
- 
-            @for (item of servicos.controls; track item; let i = $index) {
-              <div class="servico-linha" [formGroupName]="i">
-                <div class="campo">
-                  <ion-input
-                    aria-label="Nome do serviço"
-                    fill="outline"
-                    placeholder="Ex.: Curativo"
-                    formControlName="nome"
-                  ></ion-input>
+          <section class="bloco">
+            <h2><ion-icon name="document-text-outline"></ion-icon> Informações profissionais</h2>
+
+            <label>Registro profissional</label>
+            <ion-input class="mh" fill="outline" placeholder="Ex.: COREN-PI 123456" formControlName="registro"></ion-input>
+            @if (invalido('registro')) { <span class="mh-erro">Informe seu registro.</span> }
+
+            <label>Serviços que você oferece</label>
+            <div formArrayName="servicos" class="servicos">
+              @for (item of servicos.controls; track item; let i = $index) {
+                <div class="servico" [formGroupName]="i">
+                  <ion-input class="mh nome" fill="outline" placeholder="Ex.: Curativo" formControlName="nome"></ion-input>
+                  <ion-input class="mh preco" fill="outline" inputmode="decimal" placeholder="R$ 0,00" formControlName="preco"></ion-input>
+                  <button type="button" class="remover" aria-label="Remover serviço"
+                    [disabled]="servicos.length === 1" (click)="removerServico(i)">
+                    <ion-icon name="trash-outline"></ion-icon>
+                  </button>
                 </div>
- 
-                <div class="campo">
-                  <ion-input
-                    aria-label="Valor do serviço"
-                    fill="outline"
-                    inputmode="decimal"
-                    placeholder="R$ 0,00"
-                    formControlName="preco"
-                  ></ion-input>
-                </div>
- 
-                <ion-button
-                  fill="clear"
-                  color="danger"
-                  type="button"
-                  aria-label="Remover serviço"
-                  (click)="removerServico(i)"
-                >
-                  <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-                </ion-button>
-              </div>
-            }
- 
-            <ion-button fill="outline" size="small" type="button" (click)="adicionarServico()">
+              }
+            </div>
+            <ion-button fill="clear" size="small" type="button" (click)="adicionarServico()">
               <ion-icon slot="start" name="add-outline"></ion-icon>
               Adicionar serviço
             </ion-button>
-          </div>
+          </section>
         }
- 
-        <div class="secao-titulo">
-          <ion-icon name="key-outline"></ion-icon>
-          Segurança
-        </div>
- 
-        <div class="campo">
-          <label>Senha:</label>
-          <ion-input
-            aria-label="Senha"
-            fill="outline"
-            type="password"
-            placeholder="Crie uma senha (no mínimo 7 caracteres)"
-            formControlName="senha"
-          ></ion-input>
-        </div>
- 
-        <div class="acoes">
-          <ion-button type="button" color="light" (click)="voltar()">Cancelar</ion-button>
-          <ion-button type="submit">Cadastrar</ion-button>
-        </div>
+
+        <section class="bloco">
+          <h2><ion-icon name="key-outline"></ion-icon> Senha</h2>
+          <ion-input class="mh" fill="outline" type="password" placeholder="Mínimo de 7 caracteres"
+            autocomplete="new-password" formControlName="senha">
+            <ion-input-password-toggle slot="end" color="medium"></ion-input-password-toggle>
+          </ion-input>
+          @if (invalido('senha')) { <span class="mh-erro">A senha precisa ter pelo menos 7 caracteres.</span> }
+        </section>
+
+        @if (erro()) {
+          <p class="alerta" role="alert">{{ erro() }}</p>
+        }
+
+        <ion-button expand="block" type="submit" class="enviar" [disabled]="enviando()">
+          @if (enviando()) { <ion-spinner name="crescent"></ion-spinner> } @else { Criar minha conta }
+        </ion-button>
       </form>
     </div>
   }
 </ion-content>
- 

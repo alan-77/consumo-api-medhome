@@ -1,125 +1,141 @@
-<ion-header [translucent]="true">
-  <ion-toolbar color="primary">
-    <ion-title>{{ ehCuidador ? 'Solicitações' : 'Início' }}</ion-title>
-  </ion-toolbar>
-</ion-header>
- 
-<ion-content [fullscreen]="true" class="ion-padding">
-  <div class="conteudo">
-    @if (ehPaciente) {
-      <h2 class="titulo-secao">Cuidadores disponíveis</h2>
- 
-      <div class="lista">
-        @for (p of profissionaisFiltrados; track p.id) {
-          <div class="card">
-            <div class="topo-card">
-              <div class="foto">
-                @if (p.foto) {
-                  <img [src]="p.foto" [alt]="p.nome" />
-                } @else {
-                  <div class="iniciais">{{ p.nome.charAt(0) }}</div>
-                }
-              </div>
- 
-              <div class="info">
-                <h3>{{ p.nome }}</h3>
-                <p class="descricao">{{ p.descricao }}</p>
- 
-                <div class="servicos">
-                  @for (s of p.servicos; track s) {
-                    <ion-chip outline color="primary">
-                      <ion-label>{{ s }}</ion-label>
-                    </ion-chip>
-                  }
-                </div>
-              </div>
-            </div>
- 
-            <div class="acoes-card">
-              <ion-button fill="outline" [routerLink]="['/profissional', p.id]">
-                <ion-icon slot="start" name="person-outline"></ion-icon>
-                Ver perfil
-              </ion-button>
- 
-              <ion-button [routerLink]="['/agendar-consulta']" [queryParams]="{ cuidadorId: p.id }">
-                <ion-icon slot="start" name="calendar-outline"></ion-icon>
-                Agendar
-              </ion-button>
-            </div>
-          </div>
-        } @empty {
-          <p class="vazio">
-            {{ busca ? 'Nenhum cuidador encontrado para sua busca.' : 'Nenhum cuidador disponível no momento.' }}
-          </p>
-        }
+<ion-header class="ion-no-border">
+  <div class="topo">
+    <div class="saudacao">
+      <div>
+        <span class="ola">Olá, {{ primeiroNome() }} 👋</span>
+        <h1>{{ ehProfissional() ? 'Suas solicitações' : 'Cuidado em casa' }}</h1>
       </div>
+      <button type="button" class="sair" aria-label="Sair" (click)="sair()">
+        <ion-icon name="log-out-outline"></ion-icon>
+      </button>
+    </div>
+
+    @if (ehProfissional()) {
+      <ion-segment [value]="aba()" (ionChange)="trocarAba($event)" class="abas">
+        <ion-segment-button value="pendentes">Pendentes ({{ pendentes().length }})</ion-segment-button>
+        <ion-segment-button value="todas">Todas</ion-segment-button>
+      </ion-segment>
+    } @else {
+      <ion-segment [value]="aba()" (ionChange)="trocarAba($event)" class="abas">
+        <ion-segment-button value="profissionais">Profissionais</ion-segment-button>
+        <ion-segment-button value="agendamentos">Meus agendamentos</ion-segment-button>
+      </ion-segment>
     }
- 
-    @if (ehCuidador) {
-      <h2 class="titulo-secao">Solicitações dos pacientes</h2>
- 
-      <div class="lista">
-        @for (s of solicitacoes; track s.id) {
-          <div class="card">
-            <div class="topo-card">
-              <div class="foto foto-pequena">
-                @if (s.foto) {
-                  <img [src]="s.foto" [alt]="s.paciente" />
-                } @else {
-                  <div class="iniciais">{{ s.paciente.charAt(0) }}</div>
-                }
-              </div>
- 
-              <div class="info">
-                <h3>{{ s.paciente }}</h3>
-                <ion-badge [color]="corStatus(s.status)">{{ rotuloStatus(s.status) }}</ion-badge>
-              </div>
- 
-              <strong class="valor">{{ formatar(s.total) }}</strong>
+  </div>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="carregar($event)">
+    <ion-refresher-content pullingText="Puxe para atualizar"></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="conteudo">
+    @if (carregando()) {
+      <div class="carregando"><ion-spinner name="crescent" color="primary"></ion-spinner></div>
+    } @else if (!ehProfissional() && aba() === 'profissionais') {
+      <!-- ======== Paciente: lista de profissionais ======== -->
+      <ion-searchbar
+        class="busca"
+        placeholder="Buscar por nome ou serviço"
+        [value]="busca()"
+        (ionInput)="busca.set($event.detail.value ?? '')"
+        [debounce]="150"
+      ></ion-searchbar>
+
+      @for (p of profissionaisFiltrados(); track p.id) {
+        <article class="mh-card profissional">
+          <div class="linha-topo">
+            <div class="mh-avatar">{{ iniciais(p.nome) }}</div>
+            <div class="info">
+              <h3>{{ p.nome }}</h3>
+              <span class="registro"><ion-icon name="document-text-outline"></ion-icon> {{ p.registro_profissional }}</span>
             </div>
- 
-            <div class="detalhes">
-              <div class="detalhe">
-                <ion-icon name="calendar-outline"></ion-icon>
-                {{ s.dataFormatada }}
+            @if (p.servicos.length) {
+              <div class="preco">
+                <small>a partir de</small>
+                <strong>{{ menorPreco(p) }}</strong>
               </div>
-              <div class="detalhe">
-                <ion-icon name="location-outline"></ion-icon>
-                {{ s.endereco }}
-              </div>
-            </div>
- 
-            <div class="servicos">
-              @for (serv of s.servicos; track serv) {
-                <ion-chip outline color="primary">
-                  <ion-label>{{ serv }}</ion-label>
-                </ion-chip>
+            }
+          </div>
+
+          @if (p.servicos.length) {
+            <div class="tags">
+              @for (s of p.servicos; track s.id) {
+                <span class="mh-tag">{{ s.nome }}</span>
               }
             </div>
- 
-            @if (s.observacao) {
-              <p class="observacao"><strong>Observação:</strong> {{ s.observacao }}</p>
-            }
- 
-            @if (s.status === 'pendente') {
-              <div class="acoes-card">
-                <ion-button fill="outline" color="danger" (click)="recusar(s)">
-                  <ion-icon slot="start" name="close-outline"></ion-icon>
-                  Recusar
-                </ion-button>
- 
-                <ion-button color="success" (click)="aceitar(s)">
-                  <ion-icon slot="start" name="checkmark-outline"></ion-icon>
-                  Aceitar
-                </ion-button>
-              </div>
-            }
+            <ion-button expand="block" (click)="agendar(p)">
+              <ion-icon slot="start" name="calendar-outline"></ion-icon>
+              Agendar atendimento
+            </ion-button>
+          } @else {
+            <p class="sem-servico">Este profissional ainda não cadastrou serviços.</p>
+          }
+        </article>
+      } @empty {
+        <div class="mh-vazio">
+          <ion-icon name="search-outline"></ion-icon>
+          <p>{{ busca() ? 'Nenhum profissional encontrado.' : 'Nenhum profissional cadastrado ainda.' }}</p>
+        </div>
+      }
+    } @else {
+      <!-- ======== Agendamentos (paciente) / Solicitações (profissional) ======== -->
+      @let lista = ehProfissional() ? listaSolicitacoes() : agendamentos();
+      @for (a of lista; track a.id) {
+        <article class="mh-card agendamento">
+          <div class="linha-topo">
+            <div class="mh-avatar">{{ iniciais(ehProfissional() ? a.paciente_nome : a.profissional_nome) }}</div>
+            <div class="info">
+              <h3>{{ ehProfissional() ? a.paciente_nome : a.profissional_nome }}</h3>
+              <span class="mh-status {{ a.status }}">{{ rotuloStatus(a.status) }}</span>
+            </div>
+            <strong class="total">{{ moeda(a.valor_total) }}</strong>
           </div>
-        } @empty {
-          <p class="vazio">Você não tem solicitações no momento.</p>
-        }
-      </div>
+
+          <ul class="detalhes">
+            <li><ion-icon name="time-outline"></ion-icon> {{ dataHoraBR(a.data_hora) }}</li>
+            <li><ion-icon name="medkit-outline"></ion-icon> {{ servicosDe(a) }}</li>
+            <li><ion-icon name="location-outline"></ion-icon> {{ a.endereco_completo }}</li>
+            @if (ehProfissional() && a.paciente_telefone) {
+              <li><ion-icon name="call-outline"></ion-icon> {{ telefone(a.paciente_telefone) }}</li>
+            }
+          </ul>
+
+          @if (a.observacao) {
+            <p class="observacao">“{{ a.observacao }}”</p>
+          }
+
+          @if (ehProfissional() && a.status === 'pendente') {
+            <div class="acoes">
+              <ion-button fill="outline" color="danger" [disabled]="respondendo() === a.id" (click)="responder(a, 'recusar')">
+                <ion-icon slot="start" name="close-outline"></ion-icon>
+                Recusar
+              </ion-button>
+              <ion-button color="success" [disabled]="respondendo() === a.id" (click)="responder(a, 'aceitar')">
+                <ion-icon slot="start" name="checkmark-outline"></ion-icon>
+                Aceitar
+              </ion-button>
+            </div>
+          }
+
+          @if (!ehProfissional() && (a.status === 'pendente' || a.status === 'aceito')) {
+            <ion-button fill="clear" color="medium" size="small" class="cancelar"
+              [disabled]="respondendo() === a.id" (click)="responder(a, 'cancelar')">
+              Cancelar agendamento
+            </ion-button>
+          }
+        </article>
+      } @empty {
+        <div class="mh-vazio">
+          <ion-icon name="calendar-outline"></ion-icon>
+          @if (ehProfissional()) {
+            <p>{{ aba() === 'pendentes' ? 'Nenhuma solicitação pendente.' : 'Você ainda não recebeu solicitações.' }}</p>
+          } @else {
+            <p>Você ainda não tem agendamentos.</p>
+            <ion-button fill="clear" (click)="aba.set('profissionais')">Encontrar um profissional</ion-button>
+          }
+        </div>
+      }
     }
   </div>
 </ion-content>
- 

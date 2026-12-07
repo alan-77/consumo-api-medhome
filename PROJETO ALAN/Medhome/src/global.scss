@@ -9,6 +9,13 @@
  * https://ionicframework.com/docs/layout/global-stylesheets
  */
 
+/* Fonte embutida no app (funciona offline) */
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/plus-jakarta-sans/800.css";
+
 /* Core CSS required for Ionic components to work properly */
 @import "@ionic/angular/css/core.css";
 
@@ -34,4 +41,174 @@
 
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+/* Modo escuro desligado para manter o visual consistente na apresentação */
+/* @import '@ionic/angular/css/palettes/dark.system.css'; */
+
+
+/* ==========================================================================
+   Tema MedHome
+   ========================================================================== */
+:root {
+  --ion-font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --ion-color-primary: #0b7a75;
+  --ion-color-primary-rgb: 11, 122, 117;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #0a6b67;
+  --ion-color-primary-tint: #238783;
+
+  --ion-color-secondary: #0f2e4c;
+  --ion-color-secondary-rgb: 15, 46, 76;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #0d2843;
+  --ion-color-secondary-tint: #27435e;
+
+  --ion-color-success: #1f9d55;
+  --ion-color-success-rgb: 31, 157, 85;
+  --ion-color-success-shade: #1b8a4b;
+  --ion-color-success-tint: #35a766;
+
+  --ion-color-warning: #e8a317;
+  --ion-color-warning-rgb: 232, 163, 23;
+  --ion-color-warning-contrast: #1f1500;
+  --ion-color-warning-shade: #cc8f14;
+  --ion-color-warning-tint: #eaac2e;
+
+  --ion-color-danger: #d64545;
+  --ion-color-danger-rgb: 214, 69, 69;
+  --ion-color-danger-shade: #bc3d3d;
+  --ion-color-danger-tint: #da5858;
+
+  --ion-color-medium: #6b7a8a;
+  --ion-color-medium-rgb: 107, 122, 138;
+  --ion-color-medium-shade: #5e6b79;
+  --ion-color-medium-tint: #7a8796;
+
+  --ion-color-light: #eef3f6;
+  --ion-color-light-rgb: 238, 243, 246;
+  --ion-color-light-contrast: #0f2e4c;
+  --ion-color-light-shade: #d1d6d8;
+  --ion-color-light-tint: #f0f4f7;
+
+  --ion-background-color: #f4f7f9;
+  --ion-text-color: #13263a;
+  --ion-toolbar-background: #ffffff;
+  --ion-toolbar-color: #13263a;
+  --ion-item-background: #ffffff;
+
+  --mh-raio: 16px;
+  --mh-sombra: 0 1px 2px rgba(15, 46, 76, 0.06), 0 6px 20px rgba(15, 46, 76, 0.06);
+  --mh-borda: #e3e9ee;
+  --mh-suave: #e6f3f2;
+}
+
+ion-toolbar {
+  --border-width: 0 !important;
+  --min-height: 60px;
+}
+
+ion-title {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+ion-button {
+  --border-radius: 12px;
+  --box-shadow: none;
+  text-transform: none;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+ion-input.mh,
+ion-textarea.mh,
+ion-select.mh {
+  --background: #ffffff;
+  --border-color: var(--mh-borda);
+  --border-radius: 12px;
+  --highlight-color-focused: var(--ion-color-primary);
+  --padding-start: 14px;
+  --padding-end: 14px;
+  min-height: 52px;
+  font-size: 0.95rem;
+}
+
+.mh-card {
+  background: #ffffff;
+  border-radius: var(--mh-raio);
+  box-shadow: var(--mh-sombra);
+  border: 1px solid #edf1f4;
+}
+
+.mh-avatar {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--ion-color-primary);
+  background: var(--mh-suave);
+}
+
+.mh-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &.pendente { color: #a46a00; background: #fff4dc; }
+  &.aceito, &.concluido { color: #157a40; background: #e2f6ea; }
+  &.recusado { color: #b33232; background: #fde8e8; }
+  &.cancelado { color: #5e6b79; background: #eef1f4; }
+}
+
+.mh-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ion-color-secondary);
+  background: var(--ion-color-light);
+}
+
+.mh-vazio {
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--ion-color-medium);
+
+  ion-icon {
+    font-size: 44px;
+    color: #c3ced8;
+    margin-bottom: 8px;
+  }
+
+  p { margin: 4px 0 0; }
+}
+
+.mh-erro {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: var(--ion-color-danger);
+}

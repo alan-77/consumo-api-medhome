@@ -1,230 +1,133 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="ion-no-border">
+  <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/home" text=""></ion-back-button>
     </ion-buttons>
-    <ion-title>Agendar consulta</ion-title>
+    <ion-title>Agendar atendimento</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
+<ion-content>
   <div class="conteudo">
-    <!-- Profissional -->
-    <div class="profissional">
-      <strong>{{ cuidador.nome }}</strong>
-      <span>{{ cuidador.especialidade }}</span>
-    </div>
+    @if (carregando) {
+      <div class="carregando"><ion-spinner name="crescent" color="primary"></ion-spinner></div>
+    } @else if (!profissional) {
+      <div class="mh-vazio"><p>{{ erroCarregar || 'Profissional não encontrado.' }}</p></div>
+    } @else {
+      <div class="mh-card profissional">
+        <div class="mh-avatar">{{ iniciais(profissional.nome) }}</div>
+        <div>
+          <strong>{{ profissional.nome }}</strong>
+          <span>{{ profissional.registro_profissional }}</span>
+        </div>
+      </div>
 
-    <section class="secao">
-      <h2>1. Escolha a data</h2>
-      @if (!datasCarregadas) {
-        <p class="dica">Carregando datas disponíveis...</p>
-      } @else if (datasDisponiveis.length === 0) {
-        <p class="dica">Este profissional não tem datas disponíveis no momento.</p>
-      } @else {
-        <ion-select
-          label="Data"
-          labelPlacement="floating"
-          fill="outline"
-          placeholder="Selecione a data"
-          cancelText="Cancelar"
-          okText="OK"
-          [value]="dataSelecionada"
-          (ionChange)="selecionarData($event.detail.value)"
-        >
-          @for (d of datasDisponiveis; track d) {
-            <ion-select-option [value]="d">{{ rotuloData(d) }}</ion-select-option>
+      <!-- 1. Data -->
+      <section>
+        <h2><span class="passo">1</span> Data</h2>
+        <div class="dias">
+          @for (d of dias; track d.iso) {
+            <button type="button" class="dia" [class.ativo]="dataSelecionada === d.iso" (click)="selecionarData(d.iso)">
+              <small>{{ d.semana }}</small>
+              <strong>{{ d.dia }}</strong>
+              <small>{{ d.mes }}</small>
+            </button>
           }
-        </ion-select>
-      }
-    </section>
+        </div>
+      </section>
 
-    <section class="secao">
-      <h2>2. Escolha o horário</h2>
-      <ion-select
-        label="Horário"
-        labelPlacement="floating"
-        fill="outline"
-        placeholder="Selecione o horário"
-        cancelText="Cancelar"
-        okText="OK"
-        [disabled]="!dataSelecionada"
-        [value]="horarioSelecionado"
-        (ionChange)="selecionarHorario($event.detail.value)"
-      >
-        @for (h of horariosDisponiveis; track h) {
-          <ion-select-option [value]="h">{{ h }}</ion-select-option>
-        }
-      </ion-select>
-
-      @if (!dataSelecionada) {
-        <p class="dica dica-select">Escolha uma data para ver os horários disponíveis.</p>
-      } @else if (horariosDisponiveis.length === 0) {
-        <p class="dica dica-select">Não há horários livres nessa data. Escolha outra data.</p>
-      }
-    </section>
-
-    <section class="secao">
-      <h2>3. Escolha os serviços</h2>
-      <ion-list lines="full">
-        @for (s of servicos; track s.id) {
-          <ion-item>
-            <ion-checkbox
-              labelPlacement="end"
-              justify="start"
-              [checked]="servicosSelecionados.includes(s.id)"
-              (ionChange)="alternarServico(s.id, $event)"
-            >
-              <div class="servico">
-                <strong>{{ s.nome }}</strong>
-                <small>{{ s.descricao }}</small>
-              </div>
-            </ion-checkbox>
-            <ion-note slot="end">{{ formatar(s.preco) }}</ion-note>
-          </ion-item>
-        }
-      </ion-list>
-    </section>
-
-    <section class="secao">
-      <h2>4. Endereço do atendimento</h2>
-
-      @if (enderecos.length > 0) {
-        <ion-radio-group [value]="enderecoSelecionadoId" (ionChange)="selecionarEndereco($event)">
-          @for (e of enderecos; track e.id) {
-            <ion-item lines="full">
-              <ion-radio [value]="e.id" labelPlacement="end" justify="start">
-                <div class="servico">
-                  <strong>{{ e.apelido }}</strong>
-                  <small>{{ descricaoEndereco(e) }}</small>
-                </div>
-              </ion-radio>
-            </ion-item>
-          }
-
-          <ion-item lines="full">
-            <ion-radio value="novo" labelPlacement="end" justify="start">
-              <div class="servico">
-                <strong>Adicionar outro endereço</strong>
-              </div>
-            </ion-radio>
-          </ion-item>
-        </ion-radio-group>
-      } @else {
-        <p class="dica">Você ainda não tem endereço cadastrado. Adicione um para continuar.</p>
-      }
-
-      @if (mostrarFormEndereco) {
-        <form class="form-endereco" [formGroup]="enderecoForm">
-          <ion-input
-            class="largo"
-            label="Apelido (opcional)"
-            labelPlacement="floating"
-            fill="outline"
-            placeholder="Ex.: Casa da mãe"
-            formControlName="apelido"
-          ></ion-input>
-
-          <ion-input
-            class="largo"
-            label="Rua"
-            labelPlacement="floating"
-            fill="outline"
-            formControlName="rua"
-          ></ion-input>
-
-          <ion-input
-            label="Número"
-            labelPlacement="floating"
-            fill="outline"
-            formControlName="numero"
-          ></ion-input>
-
-          <ion-input
-            label="Complemento"
-            labelPlacement="floating"
-            fill="outline"
-            formControlName="complemento"
-          ></ion-input>
-
-          <ion-input
-            label="Bairro"
-            labelPlacement="floating"
-            fill="outline"
-            formControlName="bairro"
-          ></ion-input>
-
-          <ion-input
-            label="Cidade"
-            labelPlacement="floating"
-            fill="outline"
-            formControlName="cidade"
-          ></ion-input>
-
-          <div class="largo acoes-endereco">
-            @if (enderecos.length > 0) {
-              <ion-button fill="clear" type="button" (click)="cancelarNovoEndereco()">
-                Cancelar
-              </ion-button>
+      <!-- 2. Horário -->
+      <section>
+        <h2><span class="passo">2</span> Horário</h2>
+        @if (!dataSelecionada) {
+          <p class="dica">Escolha uma data para ver os horários livres.</p>
+        } @else if (carregandoHorarios) {
+          <ion-spinner name="dots" color="primary"></ion-spinner>
+        } @else if (horarios.length === 0) {
+          <p class="dica">Sem horários livres nessa data. Tente outro dia.</p>
+        } @else {
+          <div class="horarios">
+            @for (h of horarios; track h) {
+              <button type="button" class="hora" [class.ativo]="horarioSelecionado === h" (click)="horarioSelecionado = h">
+                {{ h }}
+              </button>
             }
-            <ion-button type="button" [disabled]="enderecoForm.invalid" (click)="salvarEndereco()">
-              <ion-icon slot="start" name="add-outline"></ion-icon>
-              Salvar endereço
-            </ion-button>
           </div>
-        </form>
-      }
-    </section>
+        }
+      </section>
 
-    <section class="secao">
-      <h2>5. Observações para o profissional</h2>
-      <ion-textarea
-        label="Observações"
-        labelPlacement="floating"
-        fill="outline"
-        placeholder="Ex.: o paciente tem restrição de mobilidade, portão azul, interfone 12..."
-        rows="4"
-        [autoGrow]="true"
-        [maxlength]="300"
-        [counter]="true"
-        [formControl]="observacao"
-      ></ion-textarea>
-    </section>
+      <!-- 3. Serviços -->
+      <section>
+        <h2><span class="passo">3</span> Serviços</h2>
+        @for (s of profissional.servicos; track s.id) {
+          <button type="button" class="opcao" [class.ativo]="servicosSelecionados.includes(s.id)" (click)="alternarServico(s)">
+            <ion-icon [name]="servicosSelecionados.includes(s.id) ? 'checkmark-circle' : 'ellipse-outline'"></ion-icon>
+            <span class="texto">
+              <strong>{{ s.nome }}</strong>
+              @if (s.descricao) { <small>{{ s.descricao }}</small> }
+            </span>
+            <span class="valor">{{ moeda(s.preco) }}</span>
+          </button>
+        }
+      </section>
 
-    <section class="resumo">
-      <h2>Resumo</h2>
+      <!-- 4. Endereço -->
+      <section>
+        <h2><span class="passo">4</span> Endereço do atendimento</h2>
+        @for (e of enderecos; track e.id) {
+          <button type="button" class="opcao" [class.ativo]="enderecoSelecionadoId === e.id && !novoEndereco"
+            (click)="enderecoSelecionadoId = e.id; novoEndereco = false">
+            <ion-icon [name]="enderecoSelecionadoId === e.id && !novoEndereco ? 'checkmark-circle' : 'ellipse-outline'"></ion-icon>
+            <span class="texto">
+              <strong>{{ e.apelido }}</strong>
+              <small>{{ e.endereco_completo }}</small>
+            </span>
+          </button>
+        }
 
-      <div class="linha">
-        <span>Data e horário</span>
-        <strong>
-          @if (dataSelecionada && horarioSelecionado) {
-            {{ dataBR }} às {{ horarioSelecionado }}
-          } @else {
-            —
-          }
-        </strong>
-      </div>
+        @if (!novoEndereco) {
+          <ion-button fill="clear" size="small" (click)="novoEndereco = true">
+            <ion-icon slot="start" name="add-outline"></ion-icon>
+            Usar outro endereço
+          </ion-button>
+        } @else {
+          <form class="form-endereco mh-card" [formGroup]="enderecoForm">
+            <ion-input class="mh largo" fill="outline" label="Apelido (opcional)" labelPlacement="floating" formControlName="apelido"></ion-input>
+            <ion-input class="mh largo" fill="outline" label="Rua" labelPlacement="floating" formControlName="rua"></ion-input>
+            <ion-input class="mh" fill="outline" label="Número" labelPlacement="floating" formControlName="numero"></ion-input>
+            <ion-input class="mh" fill="outline" label="Complemento" labelPlacement="floating" formControlName="complemento"></ion-input>
+            <ion-input class="mh" fill="outline" label="Bairro" labelPlacement="floating" formControlName="bairro"></ion-input>
+            <ion-input class="mh" fill="outline" label="Cidade" labelPlacement="floating" formControlName="cidade"></ion-input>
+            <div class="largo acoes-endereco">
+              @if (enderecos.length) {
+                <ion-button fill="clear" color="medium" (click)="novoEndereco = false">Cancelar</ion-button>
+              }
+              <ion-button [disabled]="enderecoForm.invalid || salvandoEndereco" (click)="salvarEndereco()">Salvar endereço</ion-button>
+            </div>
+          </form>
+        }
+      </section>
 
-      @for (s of servicosEscolhidos; track s.id) {
-        <div class="linha">
-          <span>{{ s.nome }}</span>
-          <span>{{ formatar(s.preco) }}</span>
-        </div>
-      } @empty {
-        <div class="linha">
-          <span>Serviços</span>
-          <strong>—</strong>
-        </div>
-      }
-
-      <div class="linha total">
-        <span>Total a pagar</span>
-        <strong>{{ formatar(total) }}</strong>
-      </div>
-    </section>
-
-    <ion-button expand="block" size="large" [disabled]="!podeConfirmar" (click)="confirmar()">
-      Confirmar agendamento
-    </ion-button>
+      <!-- 5. Observação -->
+      <section>
+        <h2><span class="passo">5</span> Observações <small>(opcional)</small></h2>
+        <ion-textarea class="mh" fill="outline" rows="3" [autoGrow]="true" [maxlength]="300"
+          placeholder="Ex.: portão azul, paciente acamado..." [formControl]="observacao"></ion-textarea>
+      </section>
+    }
   </div>
 </ion-content>
+
+@if (profissional) {
+  <ion-footer class="ion-no-border">
+    <div class="rodape">
+      <div class="resumo">
+        <small>{{ servicosEscolhidos.length }} serviço(s)</small>
+        <strong>{{ moeda(total) }}</strong>
+      </div>
+      <ion-button [disabled]="!!pendencia || enviando" (click)="confirmar()">
+        @if (enviando) { <ion-spinner name="crescent"></ion-spinner> } @else { {{ pendencia || 'Confirmar' }} }
+      </ion-button>
+    </div>
+  </ion-footer>
+}

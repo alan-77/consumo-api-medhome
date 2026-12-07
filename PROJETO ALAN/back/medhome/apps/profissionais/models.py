@@ -34,7 +34,7 @@ class Profissional(models.Model):
         ordering = ['usuario__nome']
  
     def __str__(self):
-        return f'{self.usuario.nome} - {self.profissao}'
+        return f'{self.usuario.nome} - {self.registro_profissional}'
  
     def clean(self):
         if self.usuario_id and self.usuario.tipo != TipoUsuario.PROFISSIONAL:

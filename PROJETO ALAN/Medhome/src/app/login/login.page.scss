@@ -1,7 +1,7 @@
 ion-content.login {
-  --background: var(--ion-color-primary);
+  --background: linear-gradient(160deg, #0b7a75 0%, #0f5f6e 45%, #0f2e4c 100%);
 }
- 
+
 .pagina {
   max-width: 480px;
   min-height: 100%;
@@ -9,104 +9,90 @@ ion-content.login {
   display: flex;
   flex-direction: column;
 }
- 
-/* ---------- Topo azul ---------- */
+
 .topo {
-  padding: 56px 24px 72px;
+  padding: calc(48px + var(--ion-safe-area-top, 0px)) 24px 56px;
   text-align: center;
-  color: var(--ion-color-primary-contrast);
- 
-  .logo {
-    width: 88px;
-    height: auto;
+  color: #fff;
+
+  .marca {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 14px;
+    border-radius: 24px;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(6px);
+
+    .casa { font-size: 38px; }
   }
- 
+
   h1 {
-    margin: 8px 0 4px;
+    margin: 0 0 6px;
     font-size: 2rem;
     font-weight: 800;
+    letter-spacing: -0.03em;
   }
- 
+
   p {
     margin: 0;
     font-size: 0.95rem;
-    opacity: 0.95;
+    opacity: 0.85;
   }
 }
- 
-/* ---------- Painel branco ---------- */
+
 .painel {
   flex: 1;
-  margin-top: -32px;
-  padding: 28px 24px 32px;
-  border-radius: 32px 32px 0 0;
+  padding: 30px 24px calc(28px + var(--ion-safe-area-bottom, 0px));
+  border-radius: 28px 28px 0 0;
   background: #fff;
-  color: #111;
- 
+
   h2 {
     margin: 0;
-    font-size: 1.9rem;
+    font-size: 1.6rem;
     font-weight: 800;
+    letter-spacing: -0.02em;
   }
- 
+
   .subtitulo {
-    margin: 4px 0 28px;
-    font-size: 0.85rem;
+    margin: 4px 0 22px;
+    font-size: 0.9rem;
+    color: var(--ion-color-medium);
   }
 }
- 
-.campo {
-  margin-bottom: 16px;
- 
-  label {
-    display: block;
-    margin-bottom: 6px;
-    font-size: 0.85rem;
-  }
- 
-  .erro {
-    display: block;
-    margin-top: 4px;
-    font-size: 0.75rem;
-    color: var(--ion-color-danger);
-  }
-}
- 
-ion-input {
-  --background: #efefef;
-  --border-radius: 12px;
-  --padding-start: 16px;
-  --padding-end: 16px;
-  --highlight-height: 0;
-  --color: #111;
-  min-height: 48px;
-  font-size: 0.85rem;
-}
- 
-.esqueceu {
+
+.rotulo {
   display: block;
-  margin: 4px 0 20px;
-  text-align: right;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--ion-color-primary);
-  text-decoration: none;
-}
- 
-ion-button {
-  margin: 0;
-  height: 48px;
-  --border-radius: 12px;
+  margin: 14px 0 6px;
+  font-size: 0.82rem;
   font-weight: 600;
-  text-transform: none;
+  color: var(--ion-color-secondary);
 }
- 
-.cadastro {
-  margin: 24px 0 0;
-  text-align: center;
+
+.alerta {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
   font-size: 0.85rem;
+  color: #a12f2f;
+  background: #fdecec;
+}
+
+.entrar {
+  margin: 22px 0 0;
+  height: 52px;
+  font-size: 1rem;
+}
+
+.cadastro {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: 0.9rem;
   color: var(--ion-color-medium);
- 
+
   a {
     margin-left: 4px;
     font-weight: 700;
@@ -114,4 +100,73 @@ ion-button {
     text-decoration: none;
   }
 }
- 
+
+.demo {
+  margin-top: 26px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--ion-color-light);
+  border: 1px dashed #c9d6df;
+
+  .demo-titulo {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ion-color-medium);
+  }
+
+  .demo-botoes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--mh-borda);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ion-color-secondary);
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+
+    ion-icon {
+      flex-shrink: 0;
+      font-size: 22px;
+      color: var(--ion-color-primary);
+    }
+
+    span {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    strong { font-size: 0.9rem; }
+
+    small {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.68rem;
+      color: var(--ion-color-medium);
+    }
+
+    &:active { transform: scale(0.98); }
+    &:disabled { opacity: 0.6; }
+  }
+
+  .demo-senha {
+    display: block;
+    margin-top: 10px;
+    font-size: 0.78rem;
+    color: var(--ion-color-medium);
+  }
+}

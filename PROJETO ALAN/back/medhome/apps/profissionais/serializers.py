@@ -17,11 +17,12 @@ class ProfissionalSerializer(serializers.ModelSerializer):
     """Card do profissional na home do paciente."""
  
     nome = serializers.CharField(source='usuario.nome', read_only=True)
+    telefone = serializers.CharField(source='usuario.telefone', read_only=True)
     servicos = serializers.SerializerMethodField()
  
     class Meta:
         model = Profissional
-        fields = ['id', 'nome', 'disponivel', 'servicos']
+        fields = ['id', 'nome', 'telefone', 'registro_profissional', 'disponivel', 'servicos']
  
     def get_servicos(self, profissional):
         ativos = getattr(profissional, 'servicos_ativos', None)

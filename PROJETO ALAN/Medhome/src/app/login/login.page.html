@@ -1,55 +1,75 @@
 <ion-content [fullscreen]="true" class="login">
   <div class="pagina">
     <header class="topo">
-      <img
-        class="logo"
-        src="assets/logo-medhome.png"
-        alt=""
-        (error)="$any($event.target).style.display = 'none'"
-      />
+      <div class="marca">
+        <ion-icon name="home-outline" class="casa"></ion-icon>
+      </div>
       <h1>MedHome</h1>
-      <p>Seu parceiro em cuidados domiciliar</p>
+      <p>Cuidado de saúde no conforto da sua casa</p>
     </header>
- 
+
     <section class="painel">
-      <h2>Bem-vindo!</h2>
-      <p class="subtitulo">Entre com suas credenciais para continuar</p>
- 
-      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-        <div class="campo">
-          <label>Email:</label>
-          <ion-input
-            aria-label="Email"
-            fill="solid"
-            type="email"
-            autocomplete="email"
-            placeholder="Insira seu endereço de email"
-            formControlName="email"
-          ></ion-input>
-        </div>
- 
-        <div class="campo">
-          <label>Senha:</label>
-          <ion-input
-            aria-label="Senha"
-            fill="solid"
-            type="password"
-            autocomplete="current-password"
-            placeholder="Insira sua senha"
-            formControlName="senha"
-          ></ion-input>
-        </div>
- 
-        <a class="esqueceu" routerLink="/esqueci-senha">Esqueceu a senha?</a>
- 
-        <ion-button expand="block" type="submit">Entrar</ion-button>
+      <h2>Entrar</h2>
+      <p class="subtitulo">Acesse sua conta para agendar ou atender</p>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+        <label class="rotulo" for="email">E-mail</label>
+        <ion-input
+          id="email"
+          class="mh"
+          fill="outline"
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          placeholder="seu@email.com"
+          formControlName="email"
+        ></ion-input>
+
+        <label class="rotulo" for="senha">Senha</label>
+        <ion-input
+          id="senha"
+          class="mh"
+          fill="outline"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Sua senha"
+          formControlName="senha"
+        >
+          <ion-input-password-toggle slot="end" color="medium"></ion-input-password-toggle>
+        </ion-input>
+
+        @if (erro()) {
+          <p class="alerta" role="alert">{{ erro() }}</p>
+        }
+
+        <ion-button expand="block" type="submit" class="entrar" [disabled]="carregando()">
+          @if (carregando()) {
+            <ion-spinner name="crescent"></ion-spinner>
+          } @else {
+            Entrar
+          }
+        </ion-button>
       </form>
- 
+
       <p class="cadastro">
-        Não tem uma conta?
+        Ainda não tem conta?
         <a routerLink="/cadastro">Cadastre-se</a>
       </p>
+
+      <div class="demo">
+        <span class="demo-titulo">Acesso rápido para demonstração</span>
+        <div class="demo-botoes">
+          <button type="button" (click)="entrarComo('paciente')" [disabled]="carregando()">
+            <ion-icon name="person-outline"></ion-icon>
+            <span><strong>Paciente</strong><small>professor&#64;medhome.com</small></span>
+          </button>
+          <button type="button" (click)="entrarComo('profissional')" [disabled]="carregando()">
+            <ion-icon name="medkit-outline"></ion-icon>
+            <span><strong>Profissional</strong><small>enfermeira&#64;medhome.com</small></span>
+          </button>
+        </div>
+        <span class="demo-senha">Senha das contas de teste: <strong>medhome123</strong></span>
+      </div>
     </section>
   </div>
 </ion-content>
- 

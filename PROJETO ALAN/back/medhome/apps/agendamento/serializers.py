@@ -19,6 +19,7 @@ class AgendamentoSerializer(serializers.ModelSerializer):
     """Leitura: usado nas listas do paciente e nas solicitações do cuidador."""
  
     paciente_nome = serializers.CharField(source='paciente.nome', read_only=True)
+    paciente_telefone = serializers.CharField(source='paciente.telefone', read_only=True)
     profissional_nome = serializers.CharField(source='profissional.usuario.nome', read_only=True)
     endereco_completo = serializers.CharField(source='endereco.endereco_completo', read_only=True)
     itens = ItemAgendamentoSerializer(many=True, read_only=True)
@@ -32,6 +33,7 @@ class AgendamentoSerializer(serializers.ModelSerializer):
             'observacao',
             'valor_total',
             'paciente_nome',
+            'paciente_telefone',
             'profissional_nome',
             'endereco_completo',
             'itens',

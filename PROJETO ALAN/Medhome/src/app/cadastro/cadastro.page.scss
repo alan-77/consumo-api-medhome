@@ -1,205 +1,187 @@
-/* ---------- Tela 1: escolha do tipo ---------- */
-.selecao {
-  max-width: 360px;
-  margin: 0 auto;
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
- 
-  .logo {
-    width: 96px;
-    height: auto;
-  }
- 
-  .marca {
-    margin: 4px 0 0;
-    font-size: 2.2rem;
-    font-weight: 800;
-  }
- 
-  .chamada {
-    margin: 40px 0 24px;
-    font-size: 1.1rem;
-    font-weight: 700;
-  }
- 
-  .botoes-tipo {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
- 
-  .btn-tipo {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 18px;
-    border: none;
-    border-radius: 14px;
-    background: var(--ion-color-primary);
-    color: var(--ion-color-primary-contrast);
-    font-size: 1rem;
-    font-weight: 600;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
-    cursor: pointer;
- 
-    .rotulo {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
- 
-    ion-icon {
-      font-size: 1.5rem;
-    }
-  }
- 
-  .ja-tem {
-    margin-top: 32px;
-    font-size: 0.9rem;
-    color: var(--ion-color-medium);
-  }
+ion-content.cadastro {
+  --background: #f4f7f9;
 }
- 
-/* ---------- Tela 2: formulário ---------- */
+
+.selecao,
 .formulario {
   max-width: 480px;
   margin: 0 auto;
+  padding: calc(20px + var(--ion-safe-area-top, 0px)) 20px calc(32px + var(--ion-safe-area-bottom, 0px));
 }
- 
-.cabecalho {
-  display: grid;
-  grid-template-columns: 44px 1fr 44px;
+
+.voltar-link {
+  display: inline-flex;
   align-items: center;
- 
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ion-color-medium);
+  text-decoration: none;
+}
+
+.selecao {
   h1 {
-    margin: 0;
-    text-align: center;
-    font-size: 1.3rem;
+    margin: 36px 0 6px;
+    font-size: 1.9rem;
     font-weight: 800;
+    letter-spacing: -0.03em;
   }
- 
-  ion-button {
-    margin: 0;
-    --padding-start: 0;
-    --padding-end: 0;
+
+  .chamada {
+    margin: 0 0 24px;
+    color: var(--ion-color-medium);
+  }
+
+  .opcao {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+    padding: 18px 16px;
+    border: 1px solid #edf1f4;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: var(--mh-sombra);
+    font-family: inherit;
+    text-align: left;
+    color: var(--ion-text-color);
+    cursor: pointer;
+
+    .icone {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      font-size: 24px;
+      color: var(--ion-color-primary);
+      background: var(--mh-suave);
+    }
+
+    .texto {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    strong { font-size: 1rem; }
+    small { color: var(--ion-color-medium); font-size: 0.82rem; }
+    > ion-icon { color: #b5c2cd; font-size: 20px; }
+    &:active { transform: scale(0.99); }
+  }
+
+  .ja-tem {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--ion-color-medium);
+
+    a { font-weight: 700; color: var(--ion-color-primary); text-decoration: none; }
   }
 }
- 
-.subtitulo {
-  margin: 12px 0 20px;
-  text-align: center;
-  font-size: 0.95rem;
-}
- 
-.secao-titulo {
+
+.cabecalho {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 24px 0 12px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: var(--ion-color-primary);
-  color: var(--ion-color-primary-contrast);
-  font-size: 0.95rem;
- 
-  ion-icon {
-    font-size: 1.4rem;
+  gap: 12px;
+  margin-bottom: 18px;
+
+  .voltar {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--mh-borda);
+    border-radius: 12px;
+    background: #fff;
+    font-size: 20px;
+    color: var(--ion-color-secondary);
   }
+
+  h1 { margin: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; }
+  p { margin: 2px 0 0; font-size: 0.82rem; color: var(--ion-color-medium); }
 }
- 
-.campo {
-  margin-bottom: 12px;
- 
+
+.bloco {
+  margin-bottom: 14px;
+  padding: 18px 16px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid #edf1f4;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 4px;
+    font-size: 0.95rem;
+    font-weight: 700;
+
+    ion-icon { color: var(--ion-color-primary); font-size: 18px; }
+  }
+
   label {
     display: block;
-    margin-bottom: 4px;
+    margin: 14px 0 6px;
     font-size: 0.8rem;
-  }
- 
-  .erro {
-    display: block;
-    margin-top: 4px;
-    font-size: 0.75rem;
-    color: var(--ion-color-danger);
+    font-weight: 600;
+    color: var(--ion-color-secondary);
   }
 }
- 
+
 .linha {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 10px;
 }
- 
-/* Serviços e valores (cadastro de profissional) */
-.servicos-bloco {
-  margin-bottom: 12px;
- 
-  .rotulo-servicos {
-    display: block;
-    margin-bottom: 4px;
-    font-size: 0.8rem;
-  }
- 
-  > ion-button {
-    margin: 0;
-    --border-radius: 12px;
-  }
-}
- 
-.servico-linha {
-  display: grid;
-  grid-template-columns: 1fr 112px 36px;
-  gap: 8px;
-  align-items: start;
- 
-  .campo {
-    margin-bottom: 8px;
-  }
- 
-  ion-button {
-    margin: 0;
-    width: 36px;
-    height: 40px;
-    --padding-start: 0;
-    --padding-end: 0;
-  }
-}
- 
-ion-input,
-ion-textarea {
-  --border-radius: 12px;
-  --border-color: #9a9a9a;
-  --padding-start: 12px;
-  --padding-end: 12px;
-  min-height: 40px;
-  font-size: 0.85rem;
-}
- 
+
 .sexo {
   display: flex;
   gap: 24px;
- 
-  ion-radio {
-    width: auto;
-    font-size: 0.85rem;
-  }
+  padding: 6px 2px;
 }
- 
-.acoes {
+
+.servicos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.servico {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 28px;
-  padding-bottom: 16px;
- 
-  ion-button {
-    margin: 0;
-    --border-radius: 12px;
+  grid-template-columns: 1fr 110px 40px;
+  gap: 8px;
+  align-items: center;
+
+  .remover {
+    height: 40px;
+    border: none;
+    border-radius: 10px;
+    background: #fdecec;
+    color: var(--ion-color-danger);
+    font-size: 18px;
+    display: grid;
+    place-items: center;
+
+    &:disabled { opacity: 0.35; }
   }
 }
- 
+
+.alerta {
+  margin: 4px 0 12px;
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  color: #a12f2f;
+  background: #fdecec;
+}
+
+.enviar {
+  height: 54px;
+  margin-top: 6px;
+  font-size: 1rem;
+}

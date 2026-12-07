@@ -1,49 +1,32 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonBackButton,
   IonButton,
   IonButtons,
-  IonCheckbox,
   IonContent,
+  IonFooter,
   IonHeader,
   IonIcon,
   IonInput,
-  IonItem,
-  IonList,
-  IonNote,
-  IonRadio,
-  IonRadioGroup,
-  IonSelect,
-  IonSelectOption,
+  IonSpinner,
   IonTextarea,
   IonTitle,
   IonToolbar,
+  ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { addOutline } from 'ionicons/icons';
+import { addOutline, checkmarkCircle, ellipseOutline, locationOutline } from 'ionicons/icons';
 
-interface Servico {
-  id: number;
-  nome: string;
-  descricao: string;
-  preco: number;
-}
+import { ApiService, Endereco, Profissional, Servico, mensagemDeErro } from '../core/api.service';
+import { iniciais, moeda } from '../core/formato';
 
-interface Endereco {
-  id: string;
-  apelido: string;
-  rua: string;
-  numero: string;
-  complemento?: string;
-  bairro: string;
-  cidade: string;
-}
-
-interface Horario {
-  hora: string;
-  disponivel: boolean;
+interface Dia {
+  iso: string;
+  semana: string;
+  dia: string;
+  mes: string;
 }
 
 @Component({
@@ -59,63 +42,40 @@ interface Horario {
     IonBackButton,
     IonTitle,
     IonContent,
-    IonSelect,
-    IonSelectOption,
+    IonFooter,
     IonButton,
     IonIcon,
-    IonList,
-    IonItem,
-    IonCheckbox,
-    IonNote,
-    IonRadioGroup,
-    IonRadio,
     IonInput,
     IonTextarea,
+    IonSpinner,
   ],
 })
 export class AgendarConsultaPage {
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private api = inject(ApiService);
+  private toast = inject(ToastController);
+  private cdr = inject(ChangeDetectorRef);
 
-  // TODO: carregar da API (ex.: pelo id do cuidador vindo da rota)
-  cuidador = { nome: 'Ana de Sousa', especialidade: 'Enfermeira' };
+  readonly moeda = moeda;
+  readonly iniciais = iniciais;
 
-  // Serviços oferecidos por esse cuidador (exemplo)
-  servicos: Servico[] = [
-    { id: 1, nome: 'Curativo', descricao: 'Troca e avaliação de curativos', preco: 60 },
-    { id: 2, nome: 'Aplicação de injetável', descricao: 'Medicação intramuscular ou subcutânea', preco: 45 },
-    { id: 3, nome: 'Aferição de sinais vitais', descricao: 'Pressão, glicemia e saturação', preco: 35 },
-    { id: 4, nome: 'Acompanhamento domiciliar', descricao: 'Visita de 1 hora', preco: 120 },
-  ];
+  profissional: Profissional | null = null;
+  enderecos: Endereco[] = [];
+  carregando = true;
+  erroCarregar = '';
 
-  // Horários do dia (exemplo). Idealmente vêm da API conforme a data escolhida
-  horarios: Horario[] = [
-    { hora: '08:00', disponivel: true },
-    { hora: '09:00', disponivel: true },
-    { hora: '10:00', disponivel: false },
-    { hora: '11:00', disponivel: true },
-    { hora: '14:00', disponivel: true },
-    { hora: '15:00', disponivel: false },
-    { hora: '16:00', disponivel: true },
-    { hora: '17:00', disponivel: true },
-  ];
-
-  // Endereços já cadastrados pelo usuário (deixe [] para testar o cenário sem endereço)
-  enderecos: Endereco[] = [
-    { id: '1', apelido: 'Casa', rua: 'Rua das Flores', numero: '120', bairro: 'Centro', cidade: 'Floriano' },
-    { id: '2', apelido: 'Casa da mãe', rua: 'Av. Brasil', numero: '45', complemento: 'Apto 3', bairro: 'Irapuá', cidade: 'Floriano' },
-  ];
-
-  // Estado da tela
-  dataMinima = this.hojeISO();
-  dataMaxima = this.somarDiasISO(60); // só deixa agendar nos próximos 60 dias
-  datasDisponiveis: string[] = []; // datas ('YYYY-MM-DD') em que o cuidador atende
-  horariosDisponiveis: string[] = []; // horários livres da data escolhida
-  datasCarregadas = false;
+  dias: Dia[] = this.proximosDiasUteis(14);
   dataSelecionada: string | null = null;
+  horarios: string[] = [];
+  carregandoHorarios = false;
   horarioSelecionado: string | null = null;
   servicosSelecionados: number[] = [];
-  enderecoSelecionadoId: string | null = null; // id do endereço ou 'novo'
+  enderecoSelecionadoId: number | null = null;
+  novoEndereco = false;
+  salvandoEndereco = false;
+  enviando = false;
 
   observacao = new FormControl('', { nonNullable: true });
 
@@ -125,179 +85,156 @@ export class AgendarConsultaPage {
     numero: ['', Validators.required],
     complemento: [''],
     bairro: ['', Validators.required],
-    cidade: ['', Validators.required],
+    cidade: ['Floriano', Validators.required],
   });
 
   constructor() {
-    addIcons({ addOutline });
-    this.carregarDatasDisponiveis();
+    addIcons({ addOutline, checkmarkCircle, ellipseOutline, locationOutline });
   }
 
-  // --- Datas disponíveis do cuidador ---
-  carregarDatasDisponiveis() {
-    // TODO: buscar na API as datas em que o cuidador atende, por exemplo:
-    // this.api.datasDisponiveis(cuidadorId, this.dataMinima, this.dataMaxima)
-    //   .subscribe((datas: string[]) => {
-    //     this.datasDisponiveis = datas;
-    //     this.datasCarregadas = true;
-    //   });
-
-    // Exemplo: o cuidador atende de segunda a sexta nos próximos 60 dias
-    const datas: string[] = [];
-    for (let i = 0; i <= 60; i++) {
-      const d = new Date();
-      d.setDate(d.getDate() + i);
-      const diaSemana = d.getDay(); // 0 = domingo ... 6 = sábado
-      if (diaSemana >= 1 && diaSemana <= 5) {
-        datas.push(this.paraISO(d));
-      }
+  ionViewWillEnter() {
+    const id = Number(this.route.snapshot.queryParamMap.get('cuidadorId'));
+    if (!id) {
+      this.router.navigateByUrl('/home');
+      return;
     }
-
-    this.datasDisponiveis = datas;
-    this.datasCarregadas = true;
+    this.carregando = true;
+    this.api.buscarProfissional(id).subscribe({
+      next: (p) => {
+        this.profissional = p;
+        this.carregando = false;
+        this.cdr.markForCheck();
+      },
+      error: (e) => {
+        this.erroCarregar = mensagemDeErro(e);
+        this.carregando = false;
+        this.cdr.markForCheck();
+      },
+    });
+    this.carregarEnderecos();
   }
 
-  // Texto exibido na lista de datas. Ex.: "Sexta-feira, 04/12/2026"
-  rotuloData(iso: string): string {
-    const [ano, mes, dia] = iso.split('-').map(Number);
-    const data = new Date(ano, mes - 1, dia);
-    const semana = data.toLocaleDateString('pt-BR', { weekday: 'long' });
-    const p = (n: number) => String(n).padStart(2, '0');
-    return `${semana.charAt(0).toUpperCase()}${semana.slice(1)}, ${p(dia)}/${p(mes)}/${ano}`;
+  private carregarEnderecos(selecionar?: number) {
+    this.api.listarEnderecos().subscribe((lista) => {
+      this.enderecos = lista;
+      this.novoEndereco = lista.length === 0;
+      this.enderecoSelecionadoId = selecionar ?? this.enderecoSelecionadoId ?? lista[0]?.id ?? null;
+      this.cdr.markForCheck();
+    });
   }
 
   // --- Data e horário ---
-  selecionarData(valor: string | null) {
-    this.dataSelecionada = valor || null;
+  selecionarData(iso: string) {
+    if (!this.profissional) return;
+    this.dataSelecionada = iso;
     this.horarioSelecionado = null;
-
-    // TODO: buscar na API os horários livres dessa data, por exemplo:
-    // this.api.horariosDisponiveis(cuidadorId, this.dataSelecionada)
-    //   .subscribe((horas: string[]) => (this.horariosDisponiveis = horas));
-
-    // Exemplo: usa a lista fixa e mostra só os horários livres
-    this.horariosDisponiveis = this.dataSelecionada
-      ? this.horarios.filter((h) => h.disponivel).map((h) => h.hora)
-      : [];
-  }
-
-  selecionarHorario(hora: string | null) {
-    this.horarioSelecionado = hora || null;
+    this.carregandoHorarios = true;
+    this.api.horariosLivres(this.profissional.id, iso).subscribe({
+      next: (h) => {
+        this.horarios = h;
+        this.carregandoHorarios = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.horarios = [];
+        this.carregandoHorarios = false;
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   // --- Serviços ---
-  alternarServico(id: number, event: CustomEvent) {
-    const marcado = event.detail.checked as boolean;
-    if (marcado && !this.servicosSelecionados.includes(id)) {
-      this.servicosSelecionados = [...this.servicosSelecionados, id];
-    } else if (!marcado) {
-      this.servicosSelecionados = this.servicosSelecionados.filter((s) => s !== id);
-    }
+  alternarServico(s: Servico) {
+    this.servicosSelecionados = this.servicosSelecionados.includes(s.id)
+      ? this.servicosSelecionados.filter((id) => id !== s.id)
+      : [...this.servicosSelecionados, s.id];
   }
 
   get servicosEscolhidos(): Servico[] {
-    return this.servicos.filter((s) => this.servicosSelecionados.includes(s.id));
+    return this.profissional?.servicos.filter((s) => this.servicosSelecionados.includes(s.id)) ?? [];
   }
 
   get total(): number {
-    return this.servicosEscolhidos.reduce((soma, s) => soma + s.preco, 0);
+    return this.servicosEscolhidos.reduce((soma, s) => soma + Number(s.preco), 0);
   }
 
   // --- Endereço ---
-  get mostrarFormEndereco(): boolean {
-    return this.enderecos.length === 0 || this.enderecoSelecionadoId === 'novo';
-  }
-
-  selecionarEndereco(event: CustomEvent) {
-    this.enderecoSelecionadoId = event.detail.value;
-  }
-
-  descricaoEndereco(e: Endereco): string {
-    const complemento = e.complemento ? ` - ${e.complemento}` : '';
-    return `${e.rua}, ${e.numero}${complemento} - ${e.bairro}, ${e.cidade}`;
-  }
-
   salvarEndereco() {
     if (this.enderecoForm.invalid) {
       this.enderecoForm.markAllAsTouched();
       return;
     }
-
-    const v = this.enderecoForm.getRawValue();
-    const novo: Endereco = {
-      id: Date.now().toString(),
-      apelido: v.apelido.trim() || 'Novo endereço',
-      rua: v.rua,
-      numero: v.numero,
-      complemento: v.complemento || undefined,
-      bairro: v.bairro,
-      cidade: v.cidade,
-    };
-
-    // TODO: salvar o endereço na API
-    this.enderecos = [...this.enderecos, novo];
-    this.enderecoSelecionadoId = novo.id;
-    this.enderecoForm.reset();
-  }
-
-  cancelarNovoEndereco() {
-    this.enderecoSelecionadoId = null;
-    this.enderecoForm.reset();
+    this.salvandoEndereco = true;
+    this.api.criarEndereco(this.enderecoForm.getRawValue()).subscribe({
+      next: (e) => {
+        this.salvandoEndereco = false;
+        this.enderecoForm.reset();
+        this.carregarEnderecos(e.id);
+      },
+      error: (e) => {
+        this.salvandoEndereco = false;
+        this.cdr.markForCheck();
+        this.avisar(mensagemDeErro(e), 'danger');
+      },
+    });
   }
 
   // --- Confirmação ---
-  get podeConfirmar(): boolean {
-    const enderecoValido =
-      !!this.enderecoSelecionadoId && this.enderecoSelecionadoId !== 'novo';
-
-    return (
-      !!this.dataSelecionada &&
-      !!this.horarioSelecionado &&
-      this.servicosSelecionados.length > 0 &&
-      enderecoValido
-    );
+  get pendencia(): string {
+    if (!this.dataSelecionada) return 'Escolha a data';
+    if (!this.horarioSelecionado) return 'Escolha o horário';
+    if (!this.servicosSelecionados.length) return 'Escolha ao menos um serviço';
+    if (!this.enderecoSelecionadoId) return 'Escolha o endereço';
+    return '';
   }
 
   confirmar() {
-    if (!this.podeConfirmar) return;
+    if (this.pendencia || !this.profissional) return;
 
-    const agendamento = {
-      data: this.dataSelecionada,
-      horario: this.horarioSelecionado,
-      servicos: this.servicosSelecionados,
-      enderecoId: this.enderecoSelecionadoId,
-      observacao: this.observacao.value.trim(),
-      total: this.total,
-    };
-
-    // TODO: enviar `agendamento` para a API
-    console.log('Agendamento:', agendamento);
-    this.router.navigateByUrl('/home');
+    this.enviando = true;
+    this.api
+      .criarAgendamento({
+        profissional: this.profissional.id,
+        endereco: this.enderecoSelecionadoId,
+        data_hora: `${this.dataSelecionada}T${this.horarioSelecionado}:00-03:00`,
+        servicos: this.servicosSelecionados,
+        observacao: this.observacao.value.trim(),
+      })
+      .subscribe({
+        next: async () => {
+          this.enviando = false;
+          await this.router.navigateByUrl('/home', { replaceUrl: true });
+          this.avisar('Solicitação enviada! Acompanhe em "Meus agendamentos".', 'success');
+        },
+        error: (e) => {
+          this.enviando = false;
+          this.cdr.markForCheck();
+          this.avisar(mensagemDeErro(e), 'danger');
+          if (this.dataSelecionada) this.selecionarData(this.dataSelecionada);
+        },
+      });
   }
 
-  // --- Utilitários ---
-  get dataBR(): string {
-    if (!this.dataSelecionada) return '';
-    const [ano, mes, dia] = this.dataSelecionada.split('-');
-    return `${dia}/${mes}/${ano}`;
+  private async avisar(message: string, color: string) {
+    const t = await this.toast.create({ message, color, duration: 2600, position: 'bottom' });
+    t.present();
   }
 
-  formatar(valor: number): string {
-    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  }
-
-  private paraISO(d: Date): string {
-    const p = (n: number) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-  }
-
-  private hojeISO(): string {
-    return this.paraISO(new Date());
-  }
-
-  private somarDiasISO(dias: number): string {
+  private proximosDiasUteis(qtd: number): Dia[] {
+    const dias: Dia[] = [];
     const d = new Date();
-    d.setDate(d.getDate() + dias);
-    return this.paraISO(d);
+    while (dias.length < qtd) {
+      if (d.getDay() >= 1 && d.getDay() <= 5) {
+        const p = (n: number) => String(n).padStart(2, '0');
+        dias.push({
+          iso: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`,
+          semana: d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', ''),
+          dia: p(d.getDate()),
+          mes: d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''),
+        });
+      }
+      d.setDate(d.getDate() + 1);
+    }
+    return dias;
   }
 }

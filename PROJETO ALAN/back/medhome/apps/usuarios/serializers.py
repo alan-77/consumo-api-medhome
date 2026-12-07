@@ -3,7 +3,9 @@ from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
  
-from apps.profissionais.models import Profissional
+from decimal import Decimal, InvalidOperation
+
+from apps.profissionais.models import Profissional, Servico
  
 from .models import Endereco, TipoUsuario, Usuario
 
@@ -66,6 +68,24 @@ class CadastroPacienteSerializer(serializers.ModelSerializer):
         Endereco.objects.create(usuario=usuario, **endereco)
         return usuario
  
+class ServicoCadastroSerializer(serializers.Serializer):
+    nome = serializers.CharField(max_length=100)
+    preco = serializers.CharField()
+
+    def validate_preco(self, valor):
+        # Aceita "60", "60,00", "R$ 60,00", "1.200,50"
+        texto = str(valor).replace('R$', '').strip()
+        if ',' in texto:
+            texto = texto.replace('.', '').replace(',', '.')
+        try:
+            preco = Decimal(texto)
+        except InvalidOperation:
+            raise serializers.ValidationError('Informe um valor válido, ex.: 60,00')
+        if preco <= 0:
+            raise serializers.ValidationError('O valor precisa ser maior que zero.')
+        return preco.quantize(Decimal('0.01'))
+
+
 class CadastroProfissionalSerializer(CadastroPacienteSerializer):
     registro_profissional = serializers.CharField(
         max_length=50,
@@ -78,14 +98,18 @@ class CadastroProfissionalSerializer(CadastroPacienteSerializer):
         ],
     )
  
+    servicos = ServicoCadastroSerializer(many=True, write_only=True, required=False)
+
     class Meta(CadastroPacienteSerializer.Meta):
         fields = CadastroPacienteSerializer.Meta.fields + [
             'registro_profissional',
+            'servicos',
         ]
  
     @transaction.atomic
     def create(self, validated_data):
         registro = validated_data.pop('registro_profissional')
+        servicos = validated_data.pop('servicos', [])
         endereco = validated_data.pop('endereco')
         usuario = Usuario.objects.create_user(
             password=validated_data.pop('senha'),
@@ -93,7 +117,14 @@ class CadastroProfissionalSerializer(CadastroPacienteSerializer):
             **validated_data,
         )
         Endereco.objects.create(usuario=usuario, **endereco)
-        Profissional.objects.create(usuario=usuario, registro_profissional=registro)
+        profissional = Profissional.objects.create(
+            usuario=usuario,
+            registro_profissional=registro,
+            disponivel=True,
+        )
+        Servico.objects.bulk_create(
+            [Servico(profissional=profissional, **servico) for servico in servicos]
+        )
         return usuario
  
  
@@ -102,7 +133,7 @@ class EnderecoSerializer(serializers.ModelSerializer):
  
     class Meta:
         model = Endereco
-        fields = ['apelido', 'rua', 'numero', 'complemento', 'bairro', 'cidade']
+        fields = ['id', 'endereco_completo', 'apelido', 'rua', 'numero', 'complemento', 'bairro', 'cidade']
  
     def create(self, validated_data):
         # O dono do endereço é sempre o usuário logado
